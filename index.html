@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FluxShare">
 <meta name="description" content="FluxShare — Partagez • Transférez • Connectez. Wi-Fi, Bluetooth, QR Code, Code, Transferts réels.">
 <title>FluxShare — Partagez • Transférez • Connectez</title>
 <link rel="manifest" id="manifestLink">
 <link rel="icon" id="faviconLink" href="data:,">
+<link rel="apple-touch-icon" id="appleTouchIcon" href="data:,">
 <style>
 /* ============ DESIGN SYSTEM "iPhone Pro" ============ */
 :root{
@@ -988,8 +991,7 @@ const App={
  exportDiag(){const o={app:"FluxShare",v:"1.0.0",ts:new Date().toISOString(),ua:navigator.userAgent,features:{bluetooth:BT.support(),barcode:Cam.supported(),broadcast:"BroadcastChannel" in window,share:!!navigator.share,notif:"Notification" in window,storage:!!navigator.storage},room:S.room,peers:S.peers.size,files:S.files.length};
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}));a.download="fluxshare-diagnostic.json";a.click()},
  wipe(){confirmM("Tout effacer","Fichiers, événements et profil seront supprimés de cet appareil.","Effacer",async()=>{await DB.clear("files");await DB.clear("events");localStorage.clear();location.reload()})},
- install(){if(App.deferred)App.deferred.prompt();else modal(`<h2>${I("download",20)} Installer FluxShare</h2><p class="mut" style="margin:10px 0">Sur iOS : Partager → « Sur l'écran d'accueil ». Sur Android/Chrome : menu ⋮ → « Installer l'application ».</p>`),
- modal
+ install(){if(App.deferred)App.deferred.prompt();else modal(`<h2>${I("download",20)} Installer FluxShare</h2><p class="mut" style="margin:10px 0">Sur iOS : Partager → « Sur l'écran d'accueil ». Sur Android/Chrome : menu ⋮ → « Installer l'application ».</p>`)}
 };
 App.modal=modal;
 
@@ -1007,9 +1009,13 @@ const Pal={render(){const q=$("#palInput").value.toLowerCase();const acts=[...Ob
  x.fillStyle=cg;x.beginPath();const s=sz/64;x.arc(24*s,34*s,11*s,Math.PI*.5,Math.PI*1.5);x.arc(32*s,24*s,13*s,Math.PI,Math.PI*2);x.arc(42*s,34*s,10*s,Math.PI*1.5,Math.PI*.5);x.closePath();x.fill();
  x.strokeStyle="#fff";x.lineWidth=4.5*s;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(32*s,36*s);x.lineTo(32*s,16*s);x.moveTo(24*s,24*s);x.lineTo(32*s,16*s);x.lineTo(40*s,24*s);x.stroke();
  x.strokeStyle="#ff9e2c";x.lineWidth=4.5*s;x.beginPath();x.moveTo(14*s,47*s);x.quadraticCurveTo(32*s,57*s,50*s,44*s);x.stroke();return c.toDataURL("image/png")}
- const man={name:"FluxShare — Partagez • Transférez • Connectez",short_name:"FluxShare",start_url:location.href.split("#")[0],scope:location.href.split("#")[0],display:"standalone",background_color:"#05070f",theme_color:"#05070f",icons:[{src:icon(192),sizes:"192x192",type:"image/png",purpose:"any"},{src:icon(512),sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+ const man={name:"FluxShare — Partagez • Transférez • Connectez",short_name:"FluxShare",description:"Partagez, transférez et connectez vos appareils en Wi-Fi, Bluetooth, QR Code ou Code.",start_url:location.href.split("#")[0],id:location.href.split("#")[0],scope:location.href.split("#")[0],display:"fullscreen",display_override:["fullscreen","standalone","minimal-ui","browser"],orientation:"any",background_color:"#05070f",theme_color:"#05070f",icons:[{src:icon(192),sizes:"192x192",type:"image/png",purpose:"any"},{src:icon(512),sizes:"512x512",type:"image/png",purpose:"any"},{src:icon(192),sizes:"192x192",type:"image/png",purpose:"maskable"},{src:icon(512),sizes:"512x512",type:"image/png",purpose:"maskable"}]};
  $("#manifestLink").href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));
- $("#faviconLink").href=icon(64);})();
+ $("#faviconLink").href=icon(64);
+ $("#appleTouchIcon").href=icon(180);
+ // Service worker : installabilité + fonctionnement hors ligne (nécessite sw.js servi à côté de ce fichier)
+ if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{/* sw.js absent : l'app reste 100% fonctionnelle, seule l'installation/cache hors-ligne avancée est désactivée */})})}
+})();
 
 /* ================= BIND NAV & START ================= */
 $$(".nitem[data-page],.titem[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
