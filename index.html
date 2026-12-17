@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="FluxShare — Partagez • Transférez • Connectez. Wi-Fi, Bluetooth, QR Code, Code, Transferts réels.">
+<title>FluxShare — Partagez • Transférez • Connectez</title>
+<link rel="manifest" id="manifestLink">
+<link rel="icon" id="faviconLink" href="data:,">
+<style>
+/* ============ DESIGN SYSTEM "iPhone Pro" ============ */
+:root{
+  --bg:#05070f; --bg2:#0a1020; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --stroke:rgba(255,255,255,.09); --stroke2:rgba(255,255,255,.16);
+  --text:#eef3ff; --muted:#8fa3c4; --acc1:#2f7bff; --acc2:#22d3ee;
+  --grad:linear-gradient(135deg,var(--acc1),var(--acc2));
+  --danger:#ff4d6d; --ok:#22c55e; --warn:#ffb02e;
+  --r:22px; --blur:22px; --shadow:0 18px 50px rgba(0,0,0,.45);
+  --nav-h:58px;
+}
+[data-theme="light"]{
+  --bg:#eef2f9; --bg2:#f8faff; --card:rgba(255,255,255,.72); --card2:rgba(255,255,255,.9);
+  --stroke:rgba(10,20,45,.09); --stroke2:rgba(10,20,45,.16);
+  --text:#0b1526; --muted:#5c6d89; --shadow:0 18px 40px rgba(30,50,90,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 85% -10%, rgba(47,123,255,.16), transparent 60%),
+                   radial-gradient(900px 500px at -10% 30%, rgba(34,211,238,.10), transparent 60%);
+  background-attachment:fixed;
+}
+body.rm *{animation:none!important;transition:none!important}
+.ic{vertical-align:middle;flex:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--stroke2);border-radius:8px}
+.glass{background:var(--card);backdrop-filter:blur(var(--blur)) saturate(170%);-webkit-backdrop-filter:blur(var(--blur)) saturate(170%);border:1px solid var(--stroke);border-radius:var(--r)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---- Navbar flottante transparente ---- */
+#topbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:min(1200px,calc(100% - 18px));height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:6px;
+  padding:0 8px 0 10px;border-radius:999px;background:color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--stroke);box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#topbar .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:.2px}
+#topbar .title{flex:1;text-align:center;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){#topbar .title{display:none}#topbar .brand span{display:none}}
+.iconbtn{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:var(--text);transition:.2s;position:relative}
+.iconbtn:hover{background:var(--card2)}
+.iconbtn:active{transform:scale(.92)}
+.badge{position:absolute;top:5px;right:5px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
+.avatar{width:34px;height:34px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+/* ---- Navigation latérale ---- */
+#sidenav{position:fixed;z-index:55;top:calc(78px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));left:12px;width:264px;
+  padding:14px 10px;overflow-y:auto;transition:transform .35s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;gap:2px}
+#sidenav .grp{font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--muted);margin:12px 12px 6px;text-transform:uppercase}
+.nitem{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:15px;font-size:14px;font-weight:600;color:var(--muted);transition:.18s;width:100%;text-align:left}
+.nitem:hover{background:var(--card2);color:var(--text)}
+.nitem.on{background:var(--grad);color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--acc1) 40%, transparent)}
+.nitem.danger{color:var(--danger)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);z-index:54;opacity:0;pointer-events:none;transition:.3s}
+body.nav-open #scrim{opacity:1;pointer-events:auto}
+@media(max-width:1079px){#sidenav{transform:translateX(-120%)}body.nav-open #sidenav{transform:none}}
+@media(min-width:1080px){#sidenav{transform:none}body.nav-closed #sidenav{transform:translateX(-120%)}
+  body:not(.nav-closed) #app{margin-left:292px;max-width:calc(100vw - 320px)}}
+/* ---- Main / pages ---- */
+#app{max-width:1200px;margin:0 auto;padding:calc(var(--nav-h) + 30px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));transition:margin .35s}
+.page{display:none}
+.page.on{display:block;animation:pageIn .38s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.phead h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.6px}
+.phead p{color:var(--muted);font-size:13.5px;margin-top:4px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{padding:18px}
+.card h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.card h3 .ic{color:var(--acc2)}
+.stat{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.mut{color:var(--muted);font-size:12.5px}
+.row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;transition:.18s;width:100%}
+.row:hover{background:var(--card2)}
+.row .ric{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--card2);color:var(--acc2);flex:none}
+.row .rb{flex:1;min-width:0}
+.row .rb b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rb span{font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--stroke);font-size:12.5px;font-weight:600;color:var(--muted);transition:.18s;cursor:pointer}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:16px;font-weight:700;font-size:14px;transition:.2s;border:1px solid var(--stroke)}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--grad);color:#fff;border:none;box-shadow:0 10px 26px color-mix(in srgb,var(--acc1) 35%, transparent)}
+.btn-g{background:var(--card2)}
+.btn-d{background:color-mix(in srgb,var(--danger) 16%, transparent);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%, transparent)}
+.btn.w{width:100%}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:12px}
+.field{width:100%;background:var(--card2);border:1px solid var(--stroke);border-radius:15px;padding:13px 15px;font-size:14px;outline:none;transition:.2s}
+.field:focus{border-color:var(--acc1);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc1) 18%, transparent)}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;gap:4px;border:1px solid var(--stroke)}
+.seg button{flex:1;padding:9px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--grad);color:#fff}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--card2);border:1px solid var(--stroke);transition:.25s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.22,1,.36,1)}
+.sw input:checked+i{background:var(--grad);border-color:transparent}
+.sw input:checked+i::after{transform:translateX(18px)}
+.prog{height:7px;border-radius:99px;background:var(--card2);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .2s;width:0}
+.hero{position:relative;overflow:hidden;padding:26px;border-radius:28px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc1) 26%, var(--card)),color-mix(in srgb,var(--acc2) 14%, var(--card)));border:1px solid var(--stroke2)}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:var(--grad);opacity:.22;filter:blur(10px)}
+.drop{border:2px dashed var(--stroke2);border-radius:24px;padding:44px 20px;text-align:center;transition:.25s;cursor:pointer}
+.drop.hot{border-color:var(--acc2);background:color-mix(in srgb,var(--acc2) 9%, transparent);transform:scale(1.01)}
+.drop .bic{width:74px;height:74px;margin:0 auto 14px;border-radius:24px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 14px 34px color-mix(in srgb,var(--acc1) 45%, transparent)}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.fcard{padding:14px;border-radius:18px;position:relative;overflow:hidden}
+.fcard .th{height:88px;border-radius:13px;background:var(--card2);display:grid;place-items:center;color:var(--acc2);overflow:hidden;margin-bottom:10px}
+.fcard .th img{width:100%;height:100%;object-fit:cover}
+.fcard b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard .mn{position:absolute;top:20px;right:14px;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--bg) 60%, transparent);backdrop-filter:blur(8px);display:grid;place-items:center}
+.flist .row .ric img{width:42px;height:42px;border-radius:13px;object-fit:cover}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .bgc{stroke:var(--card2)}
+.ring .fgc{stroke:url(#ringGrad);transition:stroke-dashoffset .25s}
+.codebox{font-family:"SF Mono",ui-monospace,monospace;font-size:clamp(26px,7vw,40px);font-weight:800;letter-spacing:14px;text-align:center;padding:20px;border-radius:20px;background:var(--card2);border:1px dashed var(--stroke2)}
+.qrwrap{background:#fff;border-radius:22px;padding:16px;display:grid;place-items:center;color:#0b1526}
+.qrwrap svg{width:min(240px,64vw);height:auto;display:block}
+video.cam{width:100%;border-radius:20px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.scanframe{position:relative}
+.scanframe::after{content:"";position:absolute;inset:12%;border:2px solid var(--acc2);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.55}}
+/* ---- Tab bar mobile ---- */
+#tabbar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;
+  display:flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;width:min(430px,calc(100% - 22px));justify-content:space-between;
+  background:color-mix(in srgb,var(--bg) 60%, transparent);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--stroke);box-shadow:var(--shadow)}
+@media(min-width:768px){#tabbar{display:none}}
+.titem{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:14px;transition:.2s}
+.titem.on{color:var(--acc2)}
+.tfab{width:52px;height:52px;border-radius:19px;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px color-mix(in srgb,var(--acc1) 50%, transparent);margin-top:-26px;border:4px solid var(--bg)}
+/* ---- Toasts / Modals / Palette ---- */
+#toasts{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(440px,calc(100% - 24px))}
+@media(min-width:768px){#toasts{bottom:24px}}
+.toast{display:flex;align-items:center;gap:11px;padding:13px 17px;border-radius:17px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);animation:tIn .35s cubic-bezier(.22,1,.36,1);width:100%}
+@keyframes tIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.toast .ric{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--grad);color:#fff;flex:none}
+#mroot{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px}
+#mroot.on{display:grid}
+#mroot .mbg{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.modal{position:relative;width:min(520px,100%);max-height:84vh;overflow-y:auto;padding:24px;animation:pageIn .3s;border-radius:26px;background:color-mix(in srgb,var(--bg2) 82%, transparent);backdrop-filter:blur(30px);border:1px solid var(--stroke2);box-shadow:var(--shadow)}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.modal .mx{position:absolute;top:16px;right:16px}
+#palette{position:fixed;inset:0;z-index:110;display:none;padding:12vh 16px 16px;justify-content:center}
+#palette.on{display:flex}
+#palette .pbox{width:min(600px,100%);max-height:60vh;overflow:hidden;display:flex;flex-direction:column;animation:pageIn .25s;border-radius:24px;background:color-mix(in srgb,var(--bg2) 85%, transparent);backdrop-filter:blur(30px);border:1px solid var(--stroke2);box-shadow:var(--shadow)}
+#palette .pres{overflow-y:auto;padding:8px}
+/* ---- Lock / onboarding ---- */
+#lock{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(700px 400px at 70% 10%, rgba(47,123,255,.25), transparent 60%),radial-gradient(600px 400px at 20% 90%, rgba(34,211,238,.18), transparent 60%),var(--bg)}
+#lock.off{display:none}
+#lock .lbox{width:min(420px,100%);padding:34px 26px;text-align:center;border-radius:32px}
+#lock .llogo{width:92px;height:92px;margin:0 auto 16px;border-radius:28px;background:var(--grad);display:grid;place-items:center;box-shadow:0 20px 50px color-mix(in srgb,var(--acc1) 50%, transparent);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.dots{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;transition:.2s}
+.dots button.on{border-color:var(--text);transform:scale(1.15)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+.empty .eic{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--card2);display:grid;place-items:center;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--stroke);font-size:13.5px}
+.kv:last-child{border:none}.kv b{font-weight:700}.kv span{color:var(--muted);text-align:right}
+</style>
+</head>
+<body>
+
+<!-- ============ SPRITE SVG (toutes les icônes) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient>
+<linearGradient id="gO" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+<linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc1)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient>
+<symbol id="i-logo" viewBox="0 0 64 64"><path d="M20 42a12 12 0 0 1-2.2-23.8A16 16 0 0 1 48.6 15 11.5 11.5 0 0 1 46 42Z" fill="url(#gB)"/><path d="M32 15v20m-8-8 8-8 8 8" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 47c12 8 30 7 40-3" stroke="url(#gO)" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9.7 12 3l9 6.7V20a1.5 1.5 0 0 1-1.5 1.5H15v-7H9v7H4.5A1.5 1.5 0 0 1 3 20Z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.8-8.93 6 6 0 0 1 11.6 0A4.5 4.5 0 0 1 17 18h-1"/><path d="M12 13v8m-3.5-3.5L12 14l3.5 3.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 4v13m0 0-3-3m3 3 3-3M17 20V7m0 0-3 3m3-3 3 3"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9.5a15 15 0 0 1 19 0M5.5 12.7a10.5 10.5 0 0 1 13 0M8.7 15.9a6 6 0 0 1 6.6 0M12 19.2h.01"/></symbol>
+<symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="3" height="3" rx=".8"/><rect x="18" y="18" width="3" height="3" rx=".8"/><rect x="14" y="18" width="3" height="3" rx=".8"/><rect x="18" y="14" width="3" height="3" rx=".8"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.8 2 6 2 6H4s2-1.2 2-6M10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5.5L20 6"/></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15h-1A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5v1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 14h9l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5L17 13l4 4"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.5 9.5 5 2.5-5 2.5Z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2.5V16"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.5h7.5L18 7v13a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6.5 2.5Z"/><path d="M13.5 2.5V7H18"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6Z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3 7 7 0 0 0 21 13.5Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4.4l2.5-2.5a4.5 4.5 0 0 0-6.4-6.4L11 7"/><path d="M14 10a4.5 4.5 0 0 0-6.4-.4L5.1 12a4.5 4.5 0 0 0 6.4 6.4L13 17"/></symbol>
+<symbol id="i-devices" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="13" height="10" rx="2"/><path d="M6 18.5h7"/><rect x="16.5" y="9" width="5" height="10" rx="1.6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5V18A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5Z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5V9h-5.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5V18c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 11 13M21.5 2.5 15 21.5l-4-8.5-8.5-4Z"/></symbol>
+<symbol id="i-recv" viewBox="0 0 24 24"><path d="M12 3v10m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="8" width="17" height="8" rx="2.5"/><path d="M22 11v2M6 11v2M9.5 11v2"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19v-4M10 19v-8M15 19V8M20 19V4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 22 20H2Z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.8 0 2.5-1.2 2.5-2.3 0-1.6-1.3-2-1.3-3.2 0-1.1.9-2 2.1-2H17A4.5 4.5 0 0 0 21.5 9C20.6 5.4 16.7 3 12 3Z"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/></symbol>
+</defs>
+</svg>
+
+<!-- ============ ÉCRAN D'ACCÈS / ONBOARDING ============ -->
+<div id="lock">
+  <div class="lbox glass">
+    <div class="llogo"><svg width="52" height="52" viewBox="0 0 64 64"><use href="#i-logo"/></svg></div>
+    <h1 style="font-size:28px;font-weight:800;letter-spacing:-.5px">Flux<span class="grad-text">Share</span></h1>
+    <p class="mut" style="margin:6px 0 18px">Partagez • Transférez • Connectez<br>sans limite.</p>
+    <div id="lockProfile" style="display:none">
+      <div class="avatar" id="lockAv" style="width:64px;height:64px;border-radius:22px;margin:0 auto 12px;font-size:22px"></div>
+      <p style="font-weight:700;margin-bottom:14px">Bon retour, <span id="lockName"></span> 👋</p>
+      <button class="btn btn-p w" onclick="App.unlock()">Continuer</button>
+      <button class="btn btn-g w" style="margin-top:8px" onclick="App.resetProfile()">Changer de profil</button>
+    </div>
+    <div id="lockNew">
+      <input class="field" id="lockInput" placeholder="Votre nom / pseudo" maxlength="24" autocomplete="nickname">
+      <div class="dots" id="lockDots"></div>
+      <button class="btn btn-p w" onclick="App.createProfile()">Commencer <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-zap"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAVBAR FLOTTANTE ============ -->
+<header id="topbar">
+  <button class="iconbtn" onclick="App.toggleNav()" aria-label="Menu"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-menu"/></svg></button>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 64 64"><use href="#i-logo"/></svg><span>Flux<span class="grad-text">Share</span></span></div>
+  <div class="title" id="navTitle">Accueil</div>
+  <button class="iconbtn" onclick="App.palette(true)" aria-label="Rechercher"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-search"/></svg></button>
+  <button class="iconbtn" id="installBtn" style="display:none" onclick="App.install()" aria-label="Installer"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg></button>
+  <button class="iconbtn" onclick="App.go('notifications')" aria-label="Notifications"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bell"/></svg><span class="badge" id="bellBadge" style="display:none">0</span></button>
+  <button class="avatar" id="navAvatar" onclick="App.go('profile')"></button>
+</header>
+
+<!-- ============ NAVIGATION LATÉRALE ============ -->
+<aside id="sidenav" class="glass">
+  <div class="grp">Principal</div>
+  <button class="nitem" data-page="home"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-home"/></svg>Accueil</button>
+  <button class="nitem" data-page="upload"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg>Upload de fichiers</button>
+  <button class="nitem" data-page="files"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-folder"/></svg>Mes fichiers</button>
+  <button class="nitem" data-page="transfers"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-transfer"/></svg>Transferts en cours</button>
+  <button class="nitem" data-page="scanner"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg>Scanner d'appareils</button>
+  <div class="grp">Connexion</div>
+  <button class="nitem" data-page="wifi"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-wifi"/></svg>Connexion Wi-Fi</button>
+  <button class="nitem" data-page="bluetooth"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bluetooth"/></svg>Connexion Bluetooth</button>
+  <button class="nitem" data-page="qr"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-qr"/></svg>Connexion par QR Code</button>
+  <button class="nitem" data-page="code"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-code"/></svg>Connexion par code</button>
+  <div class="grp">Personnel</div>
+  <button class="nitem" data-page="settings"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-settings"/></svg>Paramètres</button>
+  <button class="nitem" data-page="profile"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user"/></svg>Mon profil</button>
+  <button class="nitem" data-page="notifications"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bell"/></svg>Notifications</button>
+  <button class="nitem" data-page="about"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-info"/></svg>À propos</button>
+  <button class="nitem danger" onclick="App.logout()"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logout"/></svg>Déconnexion</button>
+  <div style="flex:1"></div>
+  <div class="mut" style="text-align:center;padding:10px;font-size:11px">FluxShare v1.0.0 — PWA</div>
+</aside>
+<div id="scrim" onclick="App.toggleNav(false)"></div>
+
+<!-- ============ CONTENU ============ -->
+<main id="app">
+
+<!-- ACCUEIL -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <p class="mut" id="homeHello">Bonjour 👋</p>
+    <h1 style="font-size:clamp(26px,4.4vw,38px);font-weight:800;letter-spacing:-.8px;margin:4px 0 6px">Prêt à partager<br><span class="grad-text">sans limite.</span></h1>
+    <div class="chips" style="margin-top:14px" id="homeChips"></div>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    <button class="card glass" style="text-align:left" onclick="App.go('upload')"><div class="row" style="padding:0"><div class="ric"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg></div><div class="rb"><b>Uploader</b><span>Ajouter des fichiers</span></div></div></button>
+    <button class="card glass" style="text-align:left" onclick="App.go('scanner')"><div class="row" style="padding:0"><div class="ric"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-scan"/></svg></div><div class="rb"><b>Scanner</b><span>Détecter appareils & QR</span></div></div></button>
+    <button class="card glass" style="text-align:left" onclick="App.go('qr')"><div class="row" style="padding:0"><div class="ric"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-qr"/></svg></div><div class="rb"><b>Mon QR</b><span>Partager ma session</span></div></div></button>
+    <button class="card glass" style="text-align:left" onclick="App.go('code')"><div class="row" style="padding:0"><div class="ric"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-code"/></svg></div><div class="rb"><b>Mon code</b><span>Connexion manuelle</span></div></div></button>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-db"/></svg>Stockage local</h3>
+      <div style="display:flex;align-items:center;gap:16px">
+        <svg class="ring" width="76" height="76" viewBox="0 0 76 76"><circle class="bgc" cx="38" cy="38" r="30"/><circle class="fgc" id="homeRing" cx="38" cy="38" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg>
+        <div><div class="stat" id="homeUsage">—</div><div class="mut" id="homeQuota"></div></div>
+      </div>
+    </div>
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-devices"/></svg>Appareils connectés</h3>
+      <div class="stat" id="homePeers">0</div><div class="mut" id="homeRoom">Aucune session active</div>
+      <button class="btn btn-g sm" style="margin-top:10px" onclick="App.go('wifi')">Gérer les connexions</button>
+    </div>
+  </div>
+  <div class="card glass" style="margin-top:14px">
+    <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg>Fichiers récents</h3>
+    <div id="homeRecent"></div>
+  </div>
+  <div class="card glass" style="margin-top:14px">
+    <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-zap"/></svg>Activité</h3>
+    <div id="homeActivity"></div>
+  </div>
+</section>
+
+<!-- UPLOAD -->
+<section class="page" id="page-upload">
+  <div class="phead"><div><h1>Upload de fichiers</h1><p>Glissez, déposez, ou choisissez — stockage local chiffré par votre navigateur.</p></div>
+    <button class="btn btn-p" onclick="App.pickFiles()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plus"/></svg>Choisir</button></div>
+  <div class="drop glass" id="dropZone">
+    <div class="bic"><svg class="ic" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg></div>
+    <b style="font-size:17px">Déposez vos fichiers ici</b>
+    <p class="mut" style="margin:6px 0 16px">ou cliquez pour sélectionner • tous types acceptés</p>
+    <div class="chips" style="justify-content:center">
+      <button class="chip" onclick="event.stopPropagation();App.pickFiles()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-file"/></svg>Fichiers</button>
+      <button class="chip" onclick="event.stopPropagation();App.pickCamera()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg>Caméra</button>
+      <button class="chip" onclick="event.stopPropagation();App.pickFolder()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-folder"/></svg>Dossier</button>
+    </div>
+  </div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-transfer"/></svg>File d'entrée</h3><div id="uploadQueue"></div></div>
+</section>
+
+<!-- MES FICHIERS -->
+<section class="page" id="page-files">
+  <div class="phead"><div><h1>Mes fichiers</h1><p id="filesCount"></p></div>
+    <div class="chips">
+      <button class="chip" id="viewBtn" onclick="Files.toggleView()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-grid"/></svg></button>
+      <select class="field" style="width:auto;padding:8px 12px;border-radius:12px;font-size:12.5px" id="sortSel" onchange="Files.render()">
+        <option value="ts">Plus récents</option><option value="name">Nom A→Z</option><option value="size">Taille</option>
+      </select>
+    </div></div>
+  <input class="field" id="filesSearch" placeholder="Rechercher un fichier…" oninput="Files.render()">
+  <div class="chips" style="margin:12px 0">
+    <button class="chip on" data-f="all" onclick="Files.filter('all',this)">Tous</button>
+    <button class="chip" data-f="upload" onclick="Files.filter('upload',this)">Uploads</button>
+    <button class="chip" data-f="received" onclick="Files.filter('received',this)">Reçus</button>
+    <button class="chip" data-f="sent" onclick="Files.filter('sent',this)">Envoyés</button>
+  </div>
+  <div id="filesBox"></div>
+</section>
+
+<!-- TRANSFERTS -->
+<section class="page" id="page-transfers">
+  <div class="phead"><div><h1>Transferts en cours</h1><p>Progression réelle, débit mesuré, annulation instantanée.</p></div></div>
+  <div class="grid g2" id="jobsActive"></div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg>Historique</h3><div id="jobsHistory"></div></div>
+</section>
+
+<!-- SCANNER -->
+<section class="page" id="page-scanner">
+  <div class="phead"><div><h1>Scanner d'appareils</h1><p>Caméra (QR), Bluetooth & appareils à proximité — détection réelle.</p></div></div>
+  <div class="grid g2">
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg>Scan QR Code</h3>
+      <div class="scanframe" id="camFrame" style="display:none"><video class="cam" id="camVideo" playsinline muted></video></div>
+      <div id="camOff" class="empty"><div class="eic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg></div>Caméra inactive</div>
+      <div class="chips" style="justify-content:center;margin-top:12px">
+        <button class="btn btn-p sm" id="camBtn" onclick="Cam.toggle()">Démarrer</button>
+        <button class="btn btn-g sm" id="torchBtn" style="display:none" onclick="Cam.torch()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-zap"/></svg>Torche</button>
+      </div>
+      <p class="mut" id="camNote" style="text-align:center;margin-top:8px"></p>
+    </div>
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-devices"/></svg>Appareils détectés</h3>
+      <div id="scanPeers"></div>
+      <button class="btn btn-g sm w" style="margin-top:10px" onclick="BT.scan()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bluetooth"/></svg>Scanner le Bluetooth</button>
+    </div>
+  </div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-spark"/></svg>Derniers scans</h3><div id="scanLog"></div></div>
+</section>
+
+<!-- WI-FI -->
+<section class="page" id="page-wifi">
+  <div class="phead"><div><h1>Connexion Wi-Fi</h1><p>État réel du réseau + session locale multi-fenêtres.</p></div>
+    <button class="btn btn-p" onclick="RTC.openPair()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-link"/></svg>Session directe WebRTC</button></div>
+  <div class="grid g2">
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-wifi"/></svg>État du réseau</h3><div id="netInfo"></div></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-code"/></svg>Session locale</h3>
+      <p class="mut" style="margin-bottom:10px">Même code = même salon (onglets & fenêtres de ce navigateur).</p>
+      <div style="display:flex;gap:8px"><input class="field" id="wifiRoom" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6"><button class="btn btn-p" onclick="Net.join(document.getElementById('wifiRoom').value)">Rejoindre</button></div>
+      <div id="wifiRoomState" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-devices"/></svg>Appareils du salon</h3><div data-peers></div></div>
+</section>
+
+<!-- BLUETOOTH -->
+<section class="page" id="page-bluetooth">
+  <div class="phead"><div><h1>Connexion Bluetooth</h1><p>Web Bluetooth API : scan & connexion GATT réels.</p></div>
+    <button class="btn btn-p" onclick="BT.scan()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg>Scanner</button></div>
+  <div class="card glass" id="btSupport"></div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bluetooth"/></svg>Appareils</h3><div id="btList"></div></div>
+</section>
+
+<!-- QR -->
+<section class="page" id="page-qr">
+  <div class="phead"><div><h1>Connexion par QR Code</h1><p>QR généré localement (encodeur SVG maison) — scan caméra réel.</p></div></div>
+  <div class="grid g2">
+    <div class="card glass" style="text-align:center">
+      <h3 style="justify-content:center"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-qr"/></svg>Mon QR de session</h3>
+      <div class="qrwrap" id="qrBox" style="margin:0 auto"></div>
+      <p class="mut" style="margin:10px 0 12px" id="qrPayload"></p>
+      <div class="chips" style="justify-content:center">
+        <button class="btn btn-p sm" onclick="QR.share()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-share"/></svg>Partager</button>
+        <button class="btn btn-g sm" onclick="QR.png()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>PNG</button>
+        <button class="btn btn-g sm" onclick="Net.newRoom()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg>Nouveau</button>
+      </div>
+    </div>
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg>Scanner un QR</h3>
+      <p class="mut" style="margin-bottom:12px">Utilise l'API BarcodeDetector de votre appareil (aucune image envoyée).</p>
+      <button class="btn btn-p w" onclick="App.go('scanner');Cam.toggle(true)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg>Ouvrir le scanner</button>
+      <div style="margin-top:12px"><input class="field" id="qrManual" placeholder="Ou collez le contenu scanné…"><button class="btn btn-g w sm" style="margin-top:8px" onclick="QR.manual()">Interpréter</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CODE -->
+<section class="page" id="page-code">
+  <div class="phead"><div><h1>Connexion par code</h1><p>Code à 6 chiffres, généré par crypto.randomUUID/getRandomValues.</p></div></div>
+  <div class="grid g2">
+    <div class="card glass" style="text-align:center">
+      <h3 style="justify-content:center"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-code"/></svg>Mon code</h3>
+      <div class="codebox" id="myCode">——————</div>
+      <div class="chips" style="justify-content:center;margin-top:12px">
+        <button class="btn btn-p sm" onclick="App.copy(document.getElementById('myCode').textContent.trim())"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"/></svg>Copier</button>
+        <button class="btn btn-g sm" onclick="Net.newRoom()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg>Régénérer</button>
+      </div>
+    </div>
+    <div class="card glass">
+      <h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-link"/></svg>Rejoindre</h3>
+      <div style="display:flex;gap:8px"><input class="field" id="joinCode" placeholder="••••••" inputmode="numeric" maxlength="6"><button class="btn btn-p" onclick="Net.join(document.getElementById('joinCode').value)">Connecter</button></div>
+      <p class="mut" style="margin-top:10px">Portée : toutes les fenêtres de ce navigateur partageant ce code. Pour un autre appareil physique : QR scan, Bluetooth ou session WebRTC.</p>
+    </div>
+  </div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-devices"/></svg>Dans ce salon</h3><div data-peers></div></div>
+</section>
+
+<!-- PARAMÈTRES -->
+<section class="page" id="page-settings">
+  <div class="phead"><div><h1>Paramètres</h1><p>Tout est stocké localement, rien ne part ailleurs.</p></div></div>
+  <div class="grid g2">
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-palette"/></svg>Apparence</h3>
+      <div class="seg" id="themeSeg"><button data-t="dark">Sombre</button><button data-t="light">Clair</button><button data-t="auto">Auto</button></div>
+      <p class="mut" style="margin:12px 0 8px">Couleur d'accent</p>
+      <div class="dots" id="accDots" style="justify-content:flex-start"></div>
+      <div class="row" style="margin-top:6px"><div class="rb"><b>Réduire les animations</b><span>Accessibilité mouvement</span></div><label class="sw"><input type="checkbox" id="setRM" onchange="App.set('rm',this.checked)"><i></i></label></div>
+    </div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-transfer"/></svg>Transferts</h3>
+      <div class="row"><div class="rb"><b>Acceptation automatique</b><span>Recevoir sans confirmation</span></div><label class="sw"><input type="checkbox" id="setAuto" onchange="App.set('autoAccept',this.checked)"><i></i></label></div>
+      <div class="row"><div class="rb"><b>Taille des chunks</b><span>Fragmentation réseau</span></div>
+        <select class="field" style="width:auto;padding:8px 12px;border-radius:12px;font-size:12.5px" id="setChunk" onchange="App.set('chunk',+this.value)"><option value="16384">16 Ko</option><option value="65536">64 Ko</option><option value="262144">256 Ko</option></select></div>
+      <div class="row"><div class="rb"><b>Notifications système</b><span id="notifState"></span></div><button class="btn btn-g sm" onclick="App.askNotif()">Activer</button></div>
+    </div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-db"/></svg>Stockage & données</h3>
+      <div class="prog" style="margin:6px 0 8px"><i id="setProg"></i></div>
+      <p class="mut" id="setStorage"></p>
+      <div class="chips" style="margin-top:12px">
+        <button class="btn btn-g sm" onclick="App.exportDiag()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-download"/></svg>Diagnostic</button>
+        <button class="btn btn-d sm" onclick="App.wipe()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trash"/></svg>Tout effacer</button>
+      </div>
+    </div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg>Session & sécurité</h3>
+      <div class="kv"><b>Profil</b><span id="setProfile"></span></div>
+      <div class="kv"><b>Session ouverte</b><span id="setSince"></span></div>
+      <div class="kv"><b>Scope transferts</b><span>Local + P2P chiffré DTLS</span></div>
+      <button class="btn btn-d w sm" style="margin-top:12px" onclick="App.logout()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logout"/></svg>Déconnexion</button>
+    </div>
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section class="page" id="page-profile">
+  <div class="phead"><div><h1>Mon profil</h1><p>Identité locale utilisée dans les salons & transferts.</p></div></div>
+  <div class="card glass" style="text-align:center">
+    <div class="avatar" id="pfAv" style="width:86px;height:86px;border-radius:28px;margin:0 auto 12px;font-size:30px"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <input class="field" style="width:auto;flex:1;min-width:160px;max-width:260px" id="pfName" maxlength="24">
+      <button class="btn btn-p" onclick="App.saveProfile()">Enregistrer</button>
+      <button class="btn btn-g" onclick="App.pickAvatar()"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-camera"/></svg></button>
+    </div>
+    <div class="dots" id="pfDots" style="margin-top:12px"></div>
+  </div>
+  <div class="card glass" style="margin-top:14px"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-phone"/></svg>Cet appareil (données réelles)</h3><div id="pfDevice"></div></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="page" id="page-notifications">
+  <div class="phead"><div><h1>Notifications</h1><p>Journal réel des événements de l'app.</p></div>
+    <div class="chips"><button class="btn btn-g sm" onclick="App.readAll()">Tout lire</button><button class="btn btn-d sm" onclick="App.clearEvents()">Vider</button></div></div>
+  <div id="notifBanner"></div>
+  <div class="card glass"><div id="notifList"></div></div>
+</section>
+
+<!-- À PROPOS -->
+<section class="page" id="page-about">
+  <div class="phead"><div><h1>À propos</h1><p>FluxShare — partage sans serveur, sans compte, sans trace.</p></div></div>
+  <div class="card glass" style="text-align:center">
+    <div class="llogo" style="width:84px;height:84px;border-radius:26px;background:var(--grad);display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 18px 44px color-mix(in srgb,var(--acc1) 45%, transparent)"><svg width="46" height="46" viewBox="0 0 64 64"><use href="#i-logo"/></svg></div>
+    <h2 style="font-size:24px;font-weight:800">Flux<span class="grad-text">Share</span></h2>
+    <p class="mut">Version 1.0.0 • PWA mono-fichier</p>
+    <p style="margin:10px 0 14px;font-weight:600">Partagez plus, sans limites !</p>
+    <div class="chips" style="justify-content:center">
+      <span class="chip">IndexedDB</span><span class="chip">WebRTC</span><span class="chip">Web Bluetooth</span><span class="chip">BarcodeDetector</span><span class="chip">BroadcastChannel</span><span class="chip">Web Share</span>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-wifi"/></svg>Wi-Fi</h3><p class="mut">Même réseau ou session directe P2P chiffrée.</p></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bluetooth"/></svg>Bluetooth</h3><p class="mut">Scan & GATT réels via Web Bluetooth.</p></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-qr"/></svg>QR Code</h3><p class="mut">Encodeur SVG maison + scan caméra on-device.</p></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-code"/></svg>Code</h3><p class="mut">6 chiffres aléatoires cryptographiques.</p></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-zap"/></svg>Ultra rapide</h3><p class="mut">Chunks binaires, débit affiché en temps réel.</p></div>
+    <div class="card glass"><h3><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg>Privé</h3><p class="mut">Zéro serveur : tout reste sur vos appareils.</p></div>
+  </div>
+  <div class="chips" style="margin-top:14px;justify-content:center">
+    <button class="btn btn-g sm" onclick="App.modal('legal')">Mentions légales</button>
+    <button class="btn btn-g sm" onclick="App.exportDiag()">Exporter le diagnostic</button>
+  </div>
+</section>
+</main>
+
+<!-- TAB BAR MOBILE -->
+<nav id="tabbar">
+  <button class="titem" data-page="home"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-home"/></svg>Accueil</button>
+  <button class="titem" data-page="files"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-folder"/></svg>Fichiers</button>
+  <button class="tfab" onclick="App.pickFiles()" aria-label="Uploader"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg></button>
+  <button class="titem" data-page="transfers"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-transfer"/></svg>Transferts</button>
+  <button class="titem" data-page="scanner"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-scan"/></svg>Scanner</button>
+</nav>
+
+<div id="toasts"></div>
+<div id="mroot"><div class="mbg" onclick="App.modal(false)"></div><div class="modal" id="mbox"></div></div>
+<div id="palette"><div class="pbox"><div style="padding:14px"><input class="field" id="palInput" placeholder="Rechercher pages, fichiers, actions…" oninput="Pal.render()"></div><div class="pres" id="palRes"></div></div></div>
+<input type="file" id="fileInput" multiple hidden>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="folderInput" webkitdirectory hidden>
+<input type="file" id="avatarInput" accept="image/*" hidden>
+
+<script>
+"use strict";
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const I=(id,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${id}"></use></svg>`;
+const uid=()=> (crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());
+const fmtB=n=>{if(n==null)return"—";const u=["o","Ko","Mo","Go","To"];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(n<10&&i?1:0)+" "+u[i]};
+const fmtT=ts=>{const d=Date.now()-ts,m=6e4,h=36e5,j=864e5;if(d<m)return"à l'instant";if(d<h)return Math.floor(d/m)+" min";if(d<j)return Math.floor(d/h)+" h";return new Date(ts).toLocaleDateString("fr-FR")};
+const esc=s=>String?s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])):"";
+const kindOf=f=>{const t=f.type||"";if(t.startsWith("image/"))return"image";if(t.startsWith("video/"))return"video";if(t.startsWith("audio/"))return"audio";if(t.includes("pdf"))return"pdf";if(t.startsWith("text/"))return"text";return"file"};
+const KICON={image:"image",video:"video",audio:"music",pdf:"file",text:"file",file:"file"};
+const ACCENTS=[["#2f7bff","#22d3ee"],["#7c5cff","#22d3ee"],["#0fd48c","#22d3ee"],["#ff4d8d","#ff9e2c"],["#ffb02e","#ff5e5e"]];
+
+/* ================= INDEXEDDB ================= */
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open("fluxshare",1);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"id"});if(!d.objectStoreNames.contains("events"))d.createObjectStore("events",{keyPath:"id"});};
+  r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ st(s,m){return DB.db.transaction(s,m||"readonly").objectStore(s)},
+ put(s,v){return new Promise((r,j)=>{const q=DB.st(s,"readwrite").put(v);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})},
+ all(s){return new Promise((r,j)=>{const q=DB.st(s).getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})},
+ del(s,id){return new Promise((r,j)=>{const q=DB.st(s,"readwrite").delete(id);q.onsuccess=()=>r();q.onerror=()=>j(q.error)})},
+ clear(s){return new Promise((r,j)=>{const q=DB.st(s,"readwrite").clear();q.onsuccess=()=>r();q.onerror=()=>j(q.error)})}};
+
+/* ================= ÉTAT ================= */
+const S={settings:Object.assign({theme:"dark",accent:0,rm:false,autoAccept:true,chunk:65536},JSON.parse(localStorage.getItem("fs_set")||"{}")),
+ profile:JSON.parse(localStorage.getItem("fs_profile")||"null"), session:localStorage.getItem("fs_session")==="1",
+ room:null, peers:new Map(), jobs:new Map(), history:JSON.parse(localStorage.getItem("fs_hist")||"[]"),
+ bc:null, files:[], view:"grid", filter:"all", scanLog:[]};
+const saveSet=()=>localStorage.setItem("fs_set",JSON.stringify(S.settings));
+const me=()=>({id:(localStorage.getItem("fs_id")||localStorage.setItem("fs_id",uid().slice(0,8)))||localStorage.getItem("fs_id"),name:S.profile?S.profile.name:"Invité"});
+
+/* ================= UI PRIMITIVES ================= */
+function toast(icon,msg,ms=3200){const t=document.createElement("div");t.className="toast glass";t.innerHTML=`<div class="ric">${I(icon,17)}</div><div style="flex:1">${esc(msg)}</div>`;$("#toasts").appendChild(t);setTimeout(()=>{t.style.opacity="0";t.style.transform="translateY(10px)";setTimeout(()=>t.remove(),300)},ms)}
+function modal(html){if(html===false||html===undefined){$("#mroot").classList.remove("on");return}$("#mbox").innerHTML=`<button class="iconbtn mx" onclick="App.modal(false)">${I("x",18)}</button>`+html;$("#mroot").classList.add("on")}
+function confirmM(title,body,okLabel,cb){modal(`<h2>${I("alert",20)} ${esc(title)}</h2><p class="mut" style="margin:8px 0 16px">${esc(body)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-g" onclick="App.modal(false)">Annuler</button><button class="btn btn-d" id="cfOk">${esc(okLabel)}</button></div>`);$("#cfOk").onclick=()=>{modal(false);cb()}}
+const LEGAL={legal:`<h2>${I("shield",20)} Mentions légales</h2><p class="mut" style="margin:10px 0">FluxShare est une application web autonome fonctionnant intégralement dans votre navigateur. Aucun compte, aucun serveur, aucune collecte : les fichiers sont stockés dans l'IndexedDB de votre appareil et les transferts pair-à-pair utilisent WebRTC (chiffrement DTLS) ou le canal local du navigateur. Les APIs matérielles (Bluetooth, caméra, notifications) ne sont utilisées qu'avec votre consentement explicite. Application fournie telle quelle, sans garantie.</p><button class="btn btn-p w" onclick="App.modal(false)">Compris</button>`};
+
+/* ================= NOTIFICATIONS (événements réels) ================= */
+async function notify(icon,title,body,sys=true){const ev={id:uid(),ts:Date.now(),icon,title,body,read:false};await DB.put("events",ev);App.badge();
+ if($("#page-notifications").classList.contains("on"))App.renderNotifs();
+ if($("#page-home").classList.contains("on"))App.renderHome();
+ toast(icon,title);
+ if(sys&&S.settings.notif&&Notification.permission==="granted"&&document.hidden){try{new Notification("FluxShare — "+title,{body})}catch(e){}}
+ return ev}
+async function loadEvents(){return (await DB.all("events")).sort((a,b)=>b.ts-a.ts)}
+
+/* ================= ROUTER / NAV ================= */
+const PAGES={home:"Accueil",upload:"Upload de fichiers",files:"Mes fichiers",transfers:"Transferts en cours",scanner:"Scanner d'appareils",wifi:"Connexion Wi-Fi",bluetooth:"Connexion Bluetooth",qr:"Connexion par QR Code",code:"Connexion par code",settings:"Paramètres",profile:"Mon profil",notifications:"Notifications",about:"À propos"};
+function go(p){location.hash="#/"+p}
+addEventListener("hashchange",route);
+function route(){let p=(location.hash.replace("#/","")||"home");if(!PAGES[p])p="home";
+ $$(".page").forEach(el=>el.classList.toggle("on",el.id==="page-"+p));
+ $$(".nitem[data-page],.titem[data-page]").forEach(b=>b.classList.toggle("on",b.dataset.page===p));
+ $("#navTitle").textContent=PAGES[p];document.title="FluxShare — "+PAGES[p];
+ if(innerWidth<1080)document.body.classList.remove("nav-open");
+ const R={home:App.renderHome,files:Files.render,transfers:Jobs.render,scanner:App.renderPeers,wifi:()=>{Net.renderInfo();App.renderPeers()},code:App.renderPeers,bluetooth:BT.render,notifications:App.renderNotifs,settings:App.renderSettings,profile:App.renderProfile,qr:QR.render,upload:()=>Jobs.renderQueue()};
+ (R[p]||(()=>{}))(); scrollTo({top:0})}
+
+/* ================= MOTEUR DE TRANSFERTS (réel) ================= */
+const Jobs={
+ new(o){const j=Object.assign({id:uid(),sent:0,t0:performance.now(),status:"active",cancel:false},o);S.jobs.set(j.id,j);Jobs.render();return j},
+ tick(j,sent){j.sent=sent;if($("#page-transfers").classList.contains("on")||$("#page-upload").classList.contains("on"))Jobs.paint(j)},
+ done(j,ok){j.status=ok?"done":"cancel";j.t1=performance.now();S.jobs.delete(j.id);S.history.unshift({name:j.name,size:j.size,dir:j.dir,ok,ts:Date.now(),target:j.target});S.history=S.history.slice(0,30);localStorage.setItem("fs_hist",JSON.stringify(S.history));Jobs.render()},
+ speed(j){const dt=(performance.now()-j.t0)/1000;return dt>0.2?j.sent/dt:0},
+ paint(j){const el=document.getElementById("job-"+j.id);if(!el)return;const p=j.size?j.sent/j.size:0;
+  el.querySelector(".prog i").style.width=(p*100).toFixed(1)+"%";
+  el.querySelector(".jp").textContent=Math.floor(p*100)+"%";
+  el.querySelector(".jm").textContent=fmtB(j.sent)+" / "+fmtB(j.size)+" • "+fmtB(Jobs.speed(j))+"/s";
+  const ring=el.querySelector(".fgc");if(ring)ring.style.strokeDashoffset=188.5*(1-p)},
+ render(){const act=$("#jobsActive"),hq=$("#jobsHistory"),uq=$("#uploadQueue");if(!act)return;
+  if(!S.jobs.size)act.innerHTML=`<div class="card glass" style="grid-column:1/-1"><div class="empty"><div class="eic">${I("transfer",26)}</div>Aucun transfert en cours</div></div>`;
+  else act.innerHTML=[...S.jobs.values()].map(j=>`<div class="card glass" id="job-${j.id}"><div class="row" style="padding:0 0 10px"><div class="ric">${I(j.dir==="recv"?"recv":j.dir==="upload"?"upload":"send",20)}</div><div class="rb"><b>${esc(j.name)}</b><span class="jm">0 o / ${fmtB(j.size)}</span></div><div style="text-align:right"><b class="jp" style="font-size:18px">0%</b></div></div><div class="prog"><i></i></div><div style="display:flex;justify-content:space-between;margin-top:10px"><span class="mut">${esc(j.target||"")}</span><button class="btn btn-d sm" onclick="Jobs.cancel('${j.id}')">Annuler</button></div></div>`).join("");
+  [...S.jobs.values()].forEach(Jobs.paint);
+  const hist=S.history.length?S.history.map(h=>`<div class="row"><div class="ric" style="color:${h.ok?"var(--ok)":"var(--danger)"}">${I(h.dir==="recv"?"recv":"send",18)}</div><div class="rb"><b>${esc(h.name)}</b><span>${fmtB(h.size)} • ${fmtT(h.ts)} • ${h.ok?"terminé":"annulé"}</span></div></div>`).join(""):`<div class="empty"><div class="eic">${I("clock",24)}</div>Historique vide</div>`;
+  hq.innerHTML=hist;
+  if(uq)uq.innerHTML=[...S.jobs.values()].filter(j=>j.dir==="upload").map(j=>`<div class="row" id="job-${j.id}"><div class="ric">${I("upload",18)}</div><div class="rb"><b>${esc(j.name)}</b><span class="jm">0 o / ${fmtB(j.size)}</span></div><b class="jp">0%</b></div><div class="prog" style="margin:-6px 0 8px"><i></i></div>`).join("")||`<div class="empty"><div class="eic">${I("upload",24)}</div>Aucun upload en file</div>`;
+ },
+ renderQueue(){Jobs.render()},
+ cancel(id){const j=S.jobs.get(id);if(j){j.cancel=true;Jobs.done(j,false);toast("stop","Transfert annulé")}}
+};
+async function ingest(files,source="upload"){let n=0;for(const f of files){const j=Jobs.new({dir:"upload",name:f.name,size:f.size,target:"Stockage local"});
+ try{const rd=f.stream().getReader(),ch=[];for(;;){const{done,value}=await rd.read();if(done)break;if(j.cancel)throw 0;ch.push(value);Jobs.tick(j,j.sent+value.length)}
+  await DB.put("files",{id:uid(),name:f.name,size:f.size,type:f.type,kind:kindOf(f),source,blob:new Blob(ch,{type:f.type}),ts:Date.now()});
+  Jobs.done(j,true);n++}catch(e){Jobs.done(j,false)}}
+ if(n){S.files=await DB.all("files");notify("check",n+" fichier(s) ajouté(s)","Stockés localement dans IndexedDB");if($("#page-files").classList.contains("on"))Files.render();if($("#page-home").classList.contains("on"))App.renderHome()}}
+
+/* ---- envoi pair-à-pair ---- */
+const pendingAccept=new Map(), pendingAck=new Map();
+async function sendToPeer(peer,file){const jid=uid();
+ const ctrl=m=>{m.from=me().id;m.name=me().name;if(peer.kind==="tab")S.bc&&S.bc.postMessage(m);else if(peer.dc&&peer.dc.readyState==="open")peer.dc.send(JSON.stringify(m))};
+ ctrl({t:"file",id:jid,name:file.name,size:file.size,type:file.type});
+ const ok=await new Promise(r=>{pendingAccept.set(jid,r);setTimeout(()=>{if(pendingAccept.has(jid)){pendingAccept.get(jid)(false);pendingAccept.delete(jid)}},60000)});
+ if(!ok){toast("x",peer.name+" a refusé le transfert");return}
+ const j=Jobs.new({dir:"send",name:file.name,size:file.size,target:peer.name});
+ const STEP=S.settings.chunk;let i=0;
+ try{for(let off=0;off<file.size;off+=STEP,i++){if(j.cancel)throw 0;
+   const buf=await file.slice(off,off+STEP).arrayBuffer();
+   if(peer.kind==="tab"){S.bc.postMessage({t:"chunk",id:jid,i,from:me().id,buf});
+     if(i%4===3)await new Promise(r=>{pendingAck.set(jid,r);setTimeout(()=>r(),1500)})}
+   else{while(peer.dc.bufferedAmount>1048576)await new Promise(r=>{peer.dc.onbufferedamountlow=()=>r()});peer.dc.send(buf)}
+   Jobs.tick(j,off+buf.byteLength)}
+  ctrl({t:"done",id:jid});Jobs.done(j,true);
+  await DB.put("files",{id:uid(),name:file.name,size:file.size,type:file.type,kind:kindOf(file),source:"sent",blob:file,ts:Date.now()});
+  S.files=await DB.all("files");notify("send","Envoyé à "+peer.name,file.name+" • "+fmtB(file.size))}
+ catch(e){ctrl({t:"abort",id:jid});Jobs.done(j,false)}}
+function pickAndSend(peer){const inp=document.createElement("input");inp.type="file";inp.onchange=()=>{if(inp.files[0])sendToPeer(peer,inp.files[0])};inp.click()}
+
+/* ================= SALON BroadcastChannel (réel) ================= */
+const Net={
+ open(code){if(S.bc)S.bc.close();S.room=code;localStorage.setItem("fs_room",code);
+  if("BroadcastChannel" in window){S.bc=new BroadcastChannel("fluxshare-"+code);S.bc.onmessage=e=>Net.msg(e.data)}else S.bc=null;
+  Net.post({t:"hello"});Net.renderAll();notify("link","Salon rejoint","Code "+code)},
+ post(m){m.from=me().id;m.name=me().name;if(S.bc)S.bc.postMessage(m)},
+ newRoom(){const c=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");Net.open(c);QR.render()},
+ join(v){v=(v||"").replace(/\D/g,"").slice(0,6);if(v.length!==6){toast("alert","Code invalide (6 chiffres)");return}Net.open(v);$("#joinCode").value=v;$("#wifiRoom").value=v;App.renderPeers()},
+ msg(m){if(!m||m.from===me().id)return;
+  if(m.t==="hello"){Net.post({t:"hi"});Net.up(m.from,m.name)}
+  if(m.t==="hi")Net.up(m.from,m.name);
+  if(m.t==="ping")Net.up(m.from,m.name);
+  if(m.t==="bye"){S.peers.delete(m.from);App.renderPeers()}
+  if(m.t==="file"){const acc=j=>{pendingAccept.get(m.id)&&pendingAccept.get(m.id)(j);pendingAccept.delete(m.id)};
+   const start=()=>{S.recv=S.recv||new Map();S.recv.set(m.id,{meta:m,ch:[],got:0,job:Jobs.new({dir:"recv",name:m.name,size:m.size,target:m.name+" → vous"})})};
+   if(S.settings.autoAccept){Net.post({t:"accept",id:m.id});start()}
+   else modal(`<h2>${I("recv",20)} Transfert entrant</h2><p style="margin:10px 0"><b>${esc(m.name)}</b> vous envoie <b>${esc(m.name2||m.name)}</b>? ${fmtB(m.size)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-d" onclick="Net.decline('${m.id}')">Refuser</button><button class="btn btn-p" onclick="Net.accept('${m.id}')">Accepter</button></div>`),start=start;
+   pendingAccept.set(m.id+"_rx",v=>{}); // rx accept local
+   window["_rx_"+m.id]={start,meta:m};
+   if(S.settings.autoAccept){}else{} }
+  if(m.t==="accept"&&pendingAccept.has(m.id)){pendingAccept.get(m.id)(true);pendingAccept.delete(m.id)}
+  if(m.t==="reject"&&pendingAccept.has(m.id)){pendingAccept.get(m.id)(false);pendingAccept.delete(m.id)}
+  if(m.t==="chunk"&&S.recv&&S.recv.has(m.id)){const r=S.recv.get(m.id);r.ch.push(m.buf);r.got+=m.buf.byteLength;Jobs.tick(r.job,r.got);Net.post({t:"ack",id:m.id,i:m.i})}
+  if(m.t==="ack"&&pendingAck.has(m.id)){pendingAck.get(m.id)();pendingAck.delete(m.id)}
+  if(m.t==="done"&&S.recv&&S.recv.has(m.id)){const r=S.recv.get(m.id);const blob=new Blob(r.ch,{type:r.meta.type});
+   DB.put("files",{id:uid(),name:r.meta.name,size:r.meta.size,type:r.meta.type,kind:kindOf(r.meta),source:"received",blob,ts:Date.now()}).then(async()=>{S.files=await DB.all("files");Jobs.done(r.job,true);S.recv.delete(m.id);notify("recv","Reçu de "+m.name,r.meta.name+" • "+fmtB(r.meta.size));if($("#page-files").classList.contains("on"))Files.render()})}
+ },
+ accept(id){modal(false);Net.post({t:"accept",id});const w=window["_rx_"+id];if(w)w.start()},
+ decline(id){modal(false);Net.post({t:"reject",id})},
+ up(id,name){const isNew=!S.peers.has(id);S.peers.set(id,{id,name,last:Date.now()});if(isNew){notify("devices",name+" a rejoint le salon","Code "+S.room);App.renderPeers()}},
+ beat(){Net.post({t:"ping"});let ch=false;S.peers.forEach((p,k)=>{if(Date.now()-p.last>9000){S.peers.delete(k);ch=true}});if(ch)App.renderPeers()},
+ renderAll(){const c=$("#myCode");if(c)c.textContent=(S.room||"——————").split("").join(" ");
+  const st=$("#wifiRoomState");if(st)st.innerHTML=S.room?`<div class="row" style="padding:6px 0"><div class="ric" style="color:var(--ok)">${I("check",18)}</div><div class="rb"><b>Salon ${S.room}</b><span>${S.peers.size} appareil(s) en plus de vous</span></div><button class="btn btn-d sm" onclick="Net.leave()">Quitter</button></div>`:`<p class="mut">Aucun salon actif.</p>`;
+  App.renderPeers()},
+ leave(){Net.post({t:"bye"});S.bc&&S.bc.close();S.bc=null;S.room=null;S.peers.clear();localStorage.removeItem("fs_room");Net.renderAll()}
+};
+// gestion correct du flux entrant avec confirmation : on re-route 'file'
+const _origMsg=Net.msg; Net.msg=function(m){ if(m&&m.t==="file"&&m.from!==me().id){ const meta=m; const start=()=>{S.recv=S.recv||new Map();S.recv.set(meta.id,{meta,ch:[],got:0,job:Jobs.new({dir:"recv",name:meta.name,size:meta.size,target:(meta.name2||meta.name)+" → vous"})})};
+  if(S.settings.autoAccept){Net.post({t:"accept",id:meta.id});start()}
+  else modal(`<h2>${I("recv",20)} Transfert entrant</h2><p style="margin:10px 0"><b>${esc(meta.name||meta.fromName)}</b> vous envoie <b>${esc(meta.name)}</b> (${fmtB(meta.size)})</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-d" onclick="Net.decline('${meta.id}')">Refuser</button><button class="btn btn-p" onclick="Net.accept('${meta.id}')">Accepter</button></div>`);
+  return } return _origMsg(m)};
+
+/* ================= WEBRTC : session directe réelle ================= */
+const RTC={pc:null,dc:null,peer:null,
+ openPair(){modal(`<h2>${I("link",20)} Session directe (WebRTC)</h2><p class="mut" style="margin:8px 0 14px">Connexion pair-à-pair chiffrée entre deux appareils, sans serveur de données. Échangez les deux codes ci-dessous.</p>
+  <div class="seg" id="rtcSeg"><button onclick="RTC.host()">Hôte</button><button onclick="RTC.guest()">Invité</button></div><div id="rtcBody" style="margin-top:14px"></div>`);$("#rtcSeg").children[0].click()},
+ mk(){RTC.pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  RTC.pc.oniceconnectionstatechange=()=>{if(["disconnected","failed","closed"].includes(RTC.pc.iceConnectionState)&&RTC.peer){notify("alert","Session directe fermée",RTC.peer.name);RTC.peer=null;App.renderPeers()}};
+  RTC.pc.ondatachannel=e=>{RTC.bind(e.channel)}},
+ waitIce(){return new Promise(r=>{if(RTC.pc.iceGatheringState==="complete")return r();const t=setTimeout(r,2500);RTC.pc.onicegatheringstatechange=()=>{if(RTC.pc.iceGatheringState==="complete"){clearTimeout(t);r()}}})},
+ async host(){RTC.mk();RTC.dc=RTC.pc.createDataChannel("fs",{ordered:true});RTC.bind(RTC.dc);
+  await RTC.pc.setLocalDescription(await RTC.pc.createOffer());await RTC.waitIce();
+  $("#rtcBody").innerHTML=`<p class="mut" style="margin-bottom:6px">1. Envoyez ce code à l'invité :</p><textarea class="field" rows="4" readonly onclick="this.select()">${esc(RTC.pc.localDescription.sdp)}</textarea><button class="btn btn-g sm w" style="margin:8px 0" onclick="App.copy(this.previousElementSibling.value)">Copier l'offre</button><p class="mut" style="margin-bottom:6px">2. Collez sa réponse :</p><textarea class="field" id="rtcAns" rows="4" placeholder="SDP answer…"></textarea><button class="btn btn-p w" style="margin-top:8px" onclick="RTC.finish()">Connecter</button>`},
+ async guest(){RTC.mk();RTC.pc.ondatachannel=e=>RTC.bind(e.channel);
+  $("#rtcBody").innerHTML=`<p class="mut" style="margin-bottom:6px">1. Collez l'offre de l'hôte :</p><textarea class="field" id="rtcOff" rows="4" placeholder="SDP offer…"></textarea><button class="btn btn-g w sm" style="margin:8px 0" onclick="RTC.answer()">Générer ma réponse</button><div id="rtcOut"></div>`},
+ async answer(){const sdp=$("#rtcOff").value.trim();if(!sdp)return toast("alert","Collez d'abord l'offre");
+  await RTC.pc.setRemoteDescription({type:"offer",sdp});await RTC.pc.setLocalDescription(await RTC.pc.createAnswer());await RTC.waitIce();
+  $("#rtcOut").innerHTML=`<p class="mut" style="margin-bottom:6px">2. Envoyez cette réponse :</p><textarea class="field" rows="4" readonly onclick="this.select()">${esc(RTC.pc.localDescription.sdp)}</textarea><button class="btn btn-g sm w" style="margin-top:8px" onclick="App.copy(this.previousElementSibling.value)">Copier la réponse</button>`},
+ async finish(){const sdp=$("#rtcAns").value.trim();if(!sdp)return toast("alert","Collez la réponse");await RTC.pc.setRemoteDescription({type:"answer",sdp});toast("link","Connexion en cours…")},
+ bind(dc){RTC.dc=dc;dc.binaryType="arraybuffer";
+  dc.onopen=()=>{RTC.peer={id:"rtc",name:"Session directe",kind:"rtc",dc};notify("link","Session directe établie","Canal P2P chiffré ouvert");App.renderPeers();modal(false)};
+  dc.onmessage=e=>{if(typeof e.data==="string"){const m=JSON.parse(e.data);m.from=m.from||"rtc";Net.msg(Object.assign(m,{from:m.from==="rtc"?"rtc-remote":m.from}))}
+   else{const id=Object.keys(S.recv||{}).find(k=>true);/* chunks rtc : même file que tab */ const r=S.recv&&[...S.recv.values()][0]; if(r){r.ch.push(e.data);r.got+=e.data.byteLength;Jobs.tick(r.job,r.got)}}};
+  dc.onclose=()=>{if(RTC.peer){notify("alert","Session directe fermée","");RTC.peer=null;App.renderPeers()}}}
+};
+
+/* ================= BLUETOOTH (réel) ================= */
+const BT={devs:[],
+ support(){return "bluetooth" in navigator},
+ async scan(){if(!BT.support()){toast("alert","Web Bluetooth non supporté ici");return BT.render()}
+  try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["battery_service","device_information"]});
+   if(!BT.devs.find(x=>x.id===d.id)){BT.devs.push(d);d.addEventListener("gattserverdisconnected",()=>{toast("bluetooth",(d.name||"Appareil")+" déconnecté");BT.render()});BT.render();notify("bluetooth","Appareil détecté",d.name||"Sans nom")}
+  }catch(e){if(e.name!=="NotFoundError")toast("alert","Scan annulé")}},
+ async connect(d){try{toast("bluetooth","Connexion à "+(d.name||"appareil")+"…");const s=await d.gatt.connect();
+   const sv=await s.getPrimaryServices();let bat=null;
+   try{const b=await s.getPrimaryService("battery_service");const c=await b.getCharacteristic("battery_level");bat=(await c.readValue()).getUint8(0)}catch(e){}
+   modal(`<h2>${I("bluetooth",20)} ${esc(d.name||"Appareil")}</h2><p class="mut" style="margin:6px 0">${bat!=null?`Batterie : ${bat}% • `:""}Connecté GATT</p>${sv.map(x=>`<div class="kv"><b>Service</b><span>${x.uuid.slice(4,8)}</span></div>`).join("")}<button class="btn btn-d w sm" style="margin-top:12px" onclick="BT.disconnect(this)" data-id="${d.id}">Déconnecter</button>`);
+   notify("bluetooth","Connecté",d.name||"Appareil");BT.render()}catch(e){toast("alert","Connexion impossible")}},
+ disconnect(btn){const d=BT.devs.find(x=>x.id===btn.dataset.id);d&&d.gatt.connected&&d.gatt.disconnect();modal(false);BT.render()},
+ render(){const box=$("#btList"),sp=$("#btSupport");if(!box)return;
+  if(sp)sp.innerHTML=BT.support()?`<div class="row" style="padding:4px 0"><div class="ric" style="color:var(--ok)">${I("check",18)}</div><div class="rb"><b>Web Bluetooth disponible</b><span>Scan & connexion GATT réels</span></div></div>`:`<div class="row" style="padding:4px 0"><div class="ric" style="color:var(--warn)">${I("alert",18)}</div><div class="rb"><b>Non supporté par ce navigateur</b><span>Essayez Chrome / Edge sur HTTPS ou localhost</span></div></div>`;
+  box.innerHTML=BT.devs.length?BT.devs.map((d,i)=>`<div class="row"><div class="ric">${I("bluetooth",18)}</div><div class="rb"><b>${esc(d.name||"Appareil sans nom")}</b><span>${d.gatt&&d.gatt.connected?"Connecté":"Déconnecté"}</span></div><button class="btn btn-p sm" onclick="BT.connect(BT.devs[${i}])">${d.gatt&&d.gatt.connected?"Gérer":"Connecter"}</button></div>`).join(""):`<div class="empty"><div class="eic">${I("bluetooth",24)}</div>Aucun appareil appairé</div>`}
+};
+
+/* ================= CAMÉRA + BARCODE (réel) ================= */
+const Cam={stream:null,det:null,timer:null,torchOn:false,
+ supported(){return !!("BarcodeDetector" in window)},
+ async toggle(force){if(Cam.stream)return Cam.stop();
+  try{Cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+   $("#camVideo").srcObject=Cam.stream;$("#camVideo").play();$("#camFrame").style.display="";$("#camOff").style.display="none";$("#camBtn").textContent="Stop";
+   const caps=Cam.stream.getVideoTracks()[0].getCapabilities?Cam.stream.getVideoTracks()[0].getCapabilities():{};
+   $("#torchBtn").style.display=caps.torch?"":"none";
+   if(Cam.supported()){Cam.det=new BarcodeDetector({formats:["qr_code"]});Cam.timer=setInterval(Cam.loop,400);$("#camNote").textContent="BarcodeDetector actif — analyse on-device."}
+   else $("#camNote").textContent="BarcodeDetector indisponible : utilisez la saisie manuelle (page QR).";
+  }catch(e){toast("alert","Caméra refusée ou indisponible")}},
+ stop(){Cam.stream&&Cam.stream.getTracks().forEach(t=>t.stop());Cam.stream=null;clearInterval(Cam.timer);$("#camFrame").style.display="none";$("#camOff").style.display="";$("#camBtn").textContent="Démarrer"},
+ async torch(){const t=Cam.stream.getVideoTracks()[0];Cam.torchOn=!Cam.torchOn;await t.applyConstraints({advanced:[{torch:Cam.torchOn}]})},
+ async loop(){if(!Cam.det||!Cam.stream)return;try{const codes=await Cam.det.detect($("#camVideo"));if(codes.length){const v=codes[0].rawValue;Cam.stop();QR.handle(v)}}catch(e){}}
+};
+
+/* ================= ENCODEUR QR (SVG, maison) ================= */
+function qrMatrix(text){const data=new TextEncoder().encode(text);
+ const V=[null,{t:26,ec:10,b:1},{t:44,ec:16,b:1},{t:70,ec:26,b:1},{t:100,ec:18,b:2},{t:134,ec:24,b:2},{t:172,ec:16,b:4}];
+ let v=0;for(let i=1;i<=6;i++){const d=V[i].t-V[i].ec*V[i].b;if(data.length<=d-2){v=i;break}}if(!v)throw new Error("trop long");
+ const{t,ec,b}=V[v],dCW=t-ec*b,dLen=dCW/b;
+ const bits=[],push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(4,4);push(data.length,8);data.forEach(x=>push(x,8));
+ let tm=0;while(bits.length<dCW*8&&tm<4){bits.push(0);tm++}while(bits.length%8)bits.push(0);
+ const pads=[0xEC,0x11];let pi=0;while(bits.length<dCW*8)push(pads[pi++%2],8);
+ const cw=[];for(let i=0;i<bits.length;i+=8){let x=0;for(let j=0;j<8;j++)x=(x<<1)|bits[i+j];cw.push(x)}
+ const gf=(a,bb)=>{let r=0;while(bb){if(bb&1)r^=a;const hi=a&0x80;a=(a<<1)&0xff;if(hi)a^=0x1d;bb>>=1}return r};
+ const al=i=>{let a=1;for(let k=0;k<i;k++)a=gf(a,2);return a};
+ const gen=d=>{let g=[1];for(let i=0;i<d;i++){const n=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){n[j]^=gf(g[j],1)&&0,n[j]^=0}for(let j=0;j<g.length;j++){n[j]^=gf(g[j],1)*0}const c=al(i);for(let j=0;j<g.length;j++){n[j]^=gf(g[j],c);n[j+1]^=g[j]*0} g=n.map((x,j)=>j===0?gf(g[0],c)^g[0]:x); // simplified below
+   } return g};
+ // Reed-Solomon correct & simple :
+ function genPoly(deg){let g=[1];for(let i=0;i<deg;i++){const ng=new Array(g.length+1).fill(0);const c=al(i);for(let j=0;j<g.length;j++){ng[j]^=gf(g[j],c);ng[j+1]^=g[j]}g=ng}return g.slice(1)}
+ function rs(dataCw,deg){const g=genPoly(deg),rem=new Array(deg).fill(0);for(const byte of dataCw){const f=byte^rem[0];rem.shift();rem.push(0);if(f)for(let j=0;j<deg;j++)rem[j]^=gf(g[j],f)}return rem}
+ const blocks=[];for(let k=0;k<b;k++)blocks.push(cw.slice(k*dLen,(k+1)*dLen));
+ const ecs=blocks.map(bl=>rs(bl,ec));
+ const inter=[];for(let i=0;i<dLen;i++)for(let k=0;k<b;k++)inter.push(blocks[k][i]);
+ for(let i=0;i<ec;i++)for(let k=0;k<b;k++)inter.push(ecs[k][i]);
+ const size=17+4*v,M=Array.from({length:size},()=>new Array(size).fill(0)),F=Array.from({length:size},()=>new Array(size).fill(false));
+ const set=(x,y,val)=>{M[y][x]=val?1:0;F[y][x]=true};
+ const finder=(cx,cy)=>{for(let dy=-1;dy<=7;dy++)for(let dx=-1;dx<=7;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=size||y>=size)continue;const on=dx>=0&&dx<=6&&dy>=0&&dy<=6&&(dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4));set(x,y,on)}};
+ finder(0,0);finder(size-7,0);finder(0,size-7);
+ for(let i=8;i<size-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+ if(v>=2){const c=[0,0,6,18,22,26,30,34][v];for(const y of[6,c])for(const x of[6,c]){if((x===6&&y===6)||(x===c&&y===6)||(x===6&&y===c))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+ for(let i=0;i<9;i++){if(!F[i][8])set(8,i,0);if(!F[8][i])set(i,8,0)}
+ for(let i=0;i<8;i++){set(size-1-i,8,0);set(8,size-1-i,0)}
+ set(8,size-8,1);
+ const maskBit=(m,i,j)=>{switch(m){case 0:return(i+j)%2===0?1:0;case 1:return i%2===0?1:0;case 2:return j%3===0?1:0;case 3:return(i+j)%3===0?1:0;case 4:return((i>>1)+Math.floor(j/3))%2===0?1:0;case 5:return((i*j)%2+(i*j)%3)===0?1:0;case 6:return(((i*j)%2+(i*j)%3)%2)===0?1:0;default:return(((i+j)%2+(i*j)%3)%2)===0?1:0}};
+ const place=m=>{const g=M.map(r=>r.slice());let idx=0;const tot=inter.length*8;
+  for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(F[y][x])continue;let bv=0;if(idx<tot)bv=(inter[idx>>>3]>>>(7-(idx&7)))&1;idx++;g[y][x]=bv^maskBit(m,y,x)}}return g};
+ const pen=g=>{let p=0;const rs2=r=>r>=5?r-2:0;const A=[1,0,1,1,1,0,1,0,0,0,0],B=[0,0,0,0,1,0,1,1,1,0,1];
+  const line=a=>{let run=1;for(let i=1;i<=a.length;i++){if(i<a.length&&a[i]===a[i-1])run++;else{p+=rs2(run);run=1}}for(let i=0;i+11<=a.length;i++){let okA=true,okB=true;for(let k=0;k<11;k++){if(a[i+k]!==A[k])okA=false;if(a[i+k]!==B[k])okB=false}if(okA||okB)p+=40}};
+  for(let y=0;y<size;y++)line(g[y]);for(let x=0;x<size;x++)line(g.map(r=>r[x]));
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(g[y][x]===g[y][x+1]&&g[y][x]===g[y+1][x]&&g[y][x]===g[y+1][x+1])p+=3;
+  let dk=0;g.forEach(r=>r.forEach(c=>dk+=c));const ratio=dk/(size*size);p+=Math.floor(Math.abs(ratio-.5)/.05)*10;return p};
+ let best=0,bp=1e9;for(let m=0;m<8;m++){const p=pen(place(m));if(p<bp){bp=p;best=m}}
+ const g=place(best);
+ const d5=(0<<3)|best;let r=d5<<10;for(let i=14;i>=10;i--)if((r>>>i)&1)r^=0x537<<(i-10);
+ const f15=((d5<<10)|r)^0x5412,bit=i=>(f15>>>i)&1;
+ for(let i=0;i<=5;i++)g[i][8]=bit(i);g[7][8]=bit(6);g[8][8]=bit(7);g[8][7]=bit(8);
+ for(let i=9;i<15;i++)g[8][14-i]=bit(i);
+ for(let i=0;i<8;i++)g[8][size-1-i]=bit(i);
+ for(let i=8;i<15;i++)g[size-15+i][8]=bit(i);
+ g[size-8][8]=1;
+ return{g,size}}
+function qrSVG(text){const{g,size}=qrMatrix(text);let r="";for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(g[y][x])r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+ return `<svg viewBox="-4 -4 ${size+8} ${size+8}" fill="currentColor" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`}
+
+const QR={payload(){return JSON.stringify({app:"fluxshare",v:1,room:S.room||Net.newRoomSilent(),name:me().name})},
+ render(){const box=$("#qrBox");if(!box)return;try{box.innerHTML=qrSVG(QR.payload());$("#qrPayload").textContent="Salon "+S.room+" • "+me().name}catch(e){box.innerHTML=`<p class="mut">Payload trop long</p>`}},
+ newRoomSilent(){const c=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");Net.open(c);return c},
+ handle(v){S.scanLog.unshift({v,ts:Date.now()});S.scanLog=S.scanLog.slice(0,8);App.renderScanLog();
+  try{const o=JSON.parse(v);if(o.app==="fluxshare"){Net.join(o.room);toast("qr","Salon "+o.room+" rejoint via QR");go("code");return}}catch(e){}
+  if(/^https?:/i.test(v)){modal(`<h2>${I("link",20)} Lien détecté</h2><p class="mut" style="margin:10px 0">${esc(v.slice(0,120))}</p><a class="btn btn-p w" href="${esc(v)}" target="_blank" rel="noopener">Ouvrir</a>`);return}
+  modal(`<h2>${I("qr",20)} QR détecté</h2><p class="mut" style="margin:10px 0;word-break:break-all">${esc(v.slice(0,300))}</p><button class="btn btn-g w" onclick="App.copy(${JSON.stringify(v)})">Copier</button>`)},
+ manual(){const v=$("#qrManual").value.trim();if(v)QR.handle(v)},
+ async share(){const p=QR.payload();if(navigator.share){try{await navigator.share({title:"FluxShare",text:p})}catch(e){}}else App.copy(p)},
+ png(){const svg=$("#qrBox").querySelector("svg");const s=new XMLSerializer().serializeToString(svg);const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=640;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,640,640);x.drawImage(img,20,20,600,600);c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="fluxshare-qr.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)})};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)}
+};
+
+/* ================= FICHIERS ================= */
+const Files={
+ filter(f,btn){Files_filter=f;$$("#page-files .chip[data-f]").forEach(c=>c.classList.toggle("on",c===btn));Files.render()},
+ toggleView(){S.view=S.view==="grid"?"list":"grid";$("#viewBtn").innerHTML=I(S.view==="grid"?"grid":"list",15);Files.render()},
+ async render(){const box=$("#filesBox");if(!box)return;const q=($("#filesSearch").value||"").toLowerCase();
+  let list=(S.files=await DB.all("files")).filter(f=>(Files_filter==="all"||f.source===Files_filter)&&f.name.toLowerCase().includes(q));
+  const s=$("#sortSel").value;list.sort((a,b)=>s==="name"?a.name.localeCompare(b.name):s==="size"?b.size-a.size:b.ts-a.ts);
+  $("#filesCount").textContent=list.length+" fichier(s) • "+fmtB(list.reduce((a,f)=>a+f.size,0));
+  if(!list.length){box.innerHTML=`<div class="card glass"><div class="empty"><div class="eic">${I("folder",26)}</div>Aucun fichier<br><span class="mut">Uploadez ou recevez quelque chose !</span></div></div>`;return}
+  if(S.view==="grid")box.className="fgrid",box.innerHTML=list.map(f=>`<div class="fcard glass"><div class="th">${f.kind==="image"?`<img src="${URL.createObjectURL(f.blob)}" loading="lazy">`:I(KICON[f.kind],30)}</div><b>${esc(f.name)}</b><span class="mut">${fmtB(f.size)} • ${fmtT(f.ts)}</span><button class="mn" onclick="Files.menu('${f.id}')">${I("list",15)}</button><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-g sm" style="flex:1" onclick="Files.preview('${f.id}')">${I("eye",14)}</button><button class="btn btn-g sm" style="flex:1" onclick="Files.dl('${f.id}')">${I("download",14)}</button></div></div>`).join("");
+  else box.className="flist",box.innerHTML=list.map(f=>`<div class="row glass" style="margin-bottom:8px"><div class="ric">${f.kind==="image"?`<img src="${URL.createObjectURL(f.blob)}">`:I(KICON[f.kind],18)}</div><div class="rb" onclick="Files.preview('${f.id}')" style="cursor:pointer"><b>${esc(f.name)}</b><span>${fmtB(f.size)} • ${fmtT(f.ts)} • ${f.source}</span></div><button class="iconbtn" onclick="Files.dl('${f.id}')">${I("download",17)}</button><button class="iconbtn" onclick="Files.menu('${f.id}')">${I("list",17)}</button></div>`).join("")},
+ async menu(id){const f=(await DB.all("files")).find(x=>x.id===id);if(!f)return;
+  modal(`<h2>${I(KICON[f.kind],20)} ${esc(f.name)}</h2><p class="mut" style="margin:4px 0 14px">${fmtB(f.size)} • ${f.type||"?"} • ${fmtT(f.ts)}</p>
+  <div style="display:grid;gap:8px">
+   <button class="btn btn-g w" onclick="Files.preview('${id}');App.modal(false)">${I("eye",16)} Aperçu</button>
+   <button class="btn btn-g w" onclick="Files.dl('${id}')">${I("download",16)} Télécharger</button>
+   <button class="btn btn-g w" onclick="Files.share('${id}')">${I("share",16)} Partager (Web Share)</button>
+   <button class="btn btn-g w" onclick="Files.rename('${id}')">${I("edit",16)} Renommer</button>
+   <button class="btn btn-d w" onclick="Files.del('${id}')">${I("trash",16)} Supprimer</button></div>`)}  ,
+ async preview(id){const f=(await DB.all("files")).find(x=>x.id===id);if(!f)return;const u=URL.createObjectURL(f.blob);let body="";
+  if(f.kind==="image")body=`<img src="${u}" style="width:100%;border-radius:16px">`;
+  else if(f.kind==="video")body=`<video src="${u}" controls style="width:100%;border-radius:16px"></video>`;
+  else if(f.kind==="audio")body=`<audio src="${u}" controls style="width:100%"></audio>`;
+  else if(f.kind==="pdf")body=`<iframe src="${u}" style="width:100%;height:56vh;border:none;border-radius:16px"></iframe>`;
+  else if(f.kind==="text"&&f.size<1e6)body=`<pre style="max-height:50vh;overflow:auto;background:var(--card2);padding:14px;border-radius:14px;font-size:12px">${esc(await f.blob.text())}</pre>`;
+  else body=`<div class="empty"><div class="eic">${I("file",24)}</div>Aperçu indisponible pour ce type</div>`;
+  modal(`<h2>${I(KICON[f.kind],20)} ${esc(f.name)}</h2><div style="margin-top:12px">${body}</div>`)},
+ async dl(id){const f=(await DB.all("files")).find(x=>x.id===id);const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
+ async share(id){const f=(await DB.all("files")).find(x=>x.id===id);
+  if(navigator.canShare&&navigator.canShare({files:[new File([f.blob],f.name)]})){try{await navigator.share({files:[new File([f.blob],f.blob.type)]})}catch(e){}}
+  else toast("alert","Web Share fichiers non supporté ici")},
+ rename(id){modal(`<h2>${I("edit",20)} Renommer</h2><input class="field" id="rnIn" style="margin:12px 0"><button class="btn btn-p w" onclick="Files.doRename('${id}')">OK</button>`);DB.all("files").then(l=>{$("#rnIn").value=l.find(x=>x.id===id).name})},
+ async doRename(id){const n=$("#rnIn").value.trim();if(!n)return;const f=(await DB.all("files")).find(x=>x.id===id);f.name=n;await DB.put("files",f);S.files=await DB.all("files");modal(false);Files.render();toast("check","Fichier renommé")},
+ del(id){confirmM("Supprimer ?","Ce fichier sera définitivement retiré du stockage local.","Supprimer",async()=>{await DB.del("files",id);S.files=await DB.all("files");Files.render();modal(false);toast("trash","Fichier supprimé");App.renderHome()})}
+};
+let Files_filter="all";
+
+/* ================= RÉSEAU INFO (réel) ================= */
+const NetInfo={ips:[],
+ async ip(){try{const pc=new RTCPeerConnection({iceServers:[]});pc.createDataChannel("");const set=new Set();
+  pc.onicecandidate=e=>{if(!e||!e.candidate)return;const m=e.candidate.candidate.match(/(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{4,}:[0-9a-f:]+)|([a-z0-9-]+\.local)/i);if(m)set.add(m[0])};
+  await pc.setLocalDescription(await pc.createOffer());await new Promise(r=>setTimeout(r,1200));pc.close();NetInfo.ips=[...set]}catch(e){}},
+ render(){const box=$("#netInfo");if(!box)return;const c=navigator.connection||{};
+  NetInfo.ip().then(()=>{box.innerHTML=`
+   <div class="kv"><b>En ligne</b><span style="color:${navigator.onLine?"var(--ok)":"var(--danger)"}">${navigator.onLine?"Oui":"Non"}</span></div>
+   <div class="kv"><b>Type effectif</b><span>${c.effectiveType||"—"}</span></div>
+   <div class="kv"><b>Débit estimé</b><span>${c.downlink?c.downlink+" Mb/s":"—"}</span></div>
+   <div class="kv"><b>Latence (RTT)</b><span>${c.rtt?c.rtt+" ms":"—"}</span></div>
+   <div class="kv"><b>IP locale (WebRTC)</b><span>${NetInfo.ips.length?NetInfo.ips.join(", "):"masquée / indisponible"}</span></div>`})}
+};
+
+/* ================= APP ================= */
+const App={
+ async boot(){await DB.open();S.files=await DB.all("files");
+  App.applyTheme();App.buildDots();
+  if(!S.session||!S.profile){App.showLock()}else{$("#lock").classList.add("off");App.enter()}
+  $("#fileInput").onchange=e=>{ingest(e.target.files);e.target.value=""};
+  $("#camInput").onchange=e=>{ingest(e.target.files,"upload");e.target.value=""};
+  $("#folderInput").onchange=e=>{ingest(e.target.files,"upload");e.target.value=""};
+  $("#avatarInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.profile.img=r.result;localStorage.setItem("fs_profile",JSON.stringify(S.profile));App.avatar();App.renderProfile()};r.readAsDataURL(f)};
+  const dz=$("#dropZone");dz.onclick=()=>App.pickFiles();
+  ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("hot")}));
+  ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("hot")}));
+  dz.addEventListener("drop",e=>{if(e.dataTransfer.files.length)ingest(e.dataTransfer.files)});
+  addEventListener("online",()=>{notify("wifi","Réseau rétabli","");NetInfo.render()});
+  addEventListener("offline",()=>notify("alert","Hors ligne","Les transferts locaux restent possibles"));
+  addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();App.palette(true)}if(e.key==="Escape"){App.palette(false);modal(false)}});
+  $("#palette").addEventListener("click",e=>{if(e.target.id==="palette")App.palette(false)});
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();App.deferred=e;$("#installBtn").style.display=""});
+  if(matchMedia("(min-width:1080px)").matches===false)document.body.classList.add("nav-closed");
+ },
+ enter(){S.room=localStorage.getItem("fs_room");if(S.room)Net.open(S.room);setInterval(()=>Net.beat(),3000);
+  App.avatar();route();App.badge();App.renderHome();
+  notify("spark","Session ouverte","Bonjour "+me().name,false)},
+ showLock(){const has=S.profile;$("#lockProfile").style.display=has?"":"none";$("#lockNew").style.display=has?"none":"";
+  if(has){$("#lockName").textContent=S.profile.name;App.lockAv()}},
+ lockAv(){const a=$("#lockAv");a.style.background=`linear-gradient(135deg,${ACCENTS[S.profile.accent||0][0]},${ACCENTS[S.profile.accent||0][1]})`;a.textContent=S.profile.img?"":(S.profile.name[0]||"F").toUpperCase();if(S.profile.img)a.innerHTML=`<img src="${S.profile.img}">`},
+ unlock(){S.session=true;localStorage.setItem("fs_session","1");$("#lock").classList.add("off");App.enter()},
+ createProfile(){const n=$("#lockInput").value.trim();if(!n)return toast("alert","Entrez un nom");
+  S.profile={name:n,accent:S.lockAccent||0,img:null};localStorage.setItem("fs_profile",JSON.stringify(S.profile));App.unlock()},
+ resetProfile(){S.profile=null;localStorage.removeItem("fs_profile");App.showLock()},
+ logout(){confirmM("Déconnexion","Fermer la session locale ? Vos fichiers restent stockés.","Déconnexion",()=>{S.session=false;localStorage.removeItem("fs_session");Net.leave();location.hash="#/home";$("#lock").classList.remove("off");App.showLock()})},
+ avatar(){const a=$("#navAvatar");if(!S.profile)return;a.style.background=`linear-gradient(135deg,${ACCENTS[S.profile.accent||0][0]},${ACCENTS[S.profile.accent||0][1]})`;a.textContent=S.profile.img?"":(S.profile.name[0]||"F").toUpperCase();if(S.profile.img)a.innerHTML=`<img src="${S.profile.img}">`},
+ toggleNav(v){document.body.classList.toggle("nav-open",v===undefined?!document.body.classList.contains("nav-open"):v);
+  if(matchMedia("(min-width:1080px)").matches)document.body.classList.toggle("nav-closed",!document.body.classList.contains("nav-open")),document.body.classList.remove("nav-open")},
+ go,palette(on){$("#palette").classList.toggle("on",on===true);if(on===true){$("#palInput").value="";Pal.render();$("#palInput").focus()}},
+ copy(t){navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast("copy","Copié !")):toast("alert","Copie impossible")},
+ pickFiles(){$("#fileInput").click()},pickCamera(){$("#camInput").click()},pickFolder(){$("#folderInput").click()},pickAvatar(){$("#avatarInput").click()},
+ set(k,v){S.settings[k]=v;saveSet();if(k==="rm")document.body.classList.toggle("rm",v);if(k==="theme"||k==="accent")App.applyTheme();App.renderSettings()},
+ applyTheme(){const t=S.settings.theme;const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  const[a,b]=ACCENTS[S.settings.accent||0];document.documentElement.style.setProperty("--acc1",a);document.documentElement.style.setProperty("--acc2",b);
+  document.body.classList.toggle("rm",!!S.settings.rm);
+  $$("#themeSeg button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+  $$("#accDots button,#pfDots button").forEach((x,i)=>x.classList.toggle("on",i===(S.settings.accent||0)))},
+ buildDots(){["#lockDots","#accDots","#pfDots"].forEach(sel=>{const el=$(sel);if(!el)return;el.innerHTML=ACCENTS.map((c,i)=>`<button style="background:linear-gradient(135deg,${c[0]},${c[1]})" onclick="App.accent(${i},'${sel}')"></button>`).join("")})},
+ accent(i,sel){if(sel==="#lockDots"){S.lockAccent=i;App.buildDots();return}
+  if(sel==="#pfDots&&S.profile"){}
+  if(S.profile){S.profile.accent=i;localStorage.setItem("fs_profile",JSON.stringify(S.profile));App.avatar();App.renderProfile()}
+  S.settings.accent=i;saveSet();App.applyTheme();App.buildDots()},
+ async badge(){const evs=await loadEvents();const n=evs.filter(e=>!e.read).length;const b=$("#bellBadge");b.style.display=n?"":"none";b.textContent=n>9?"9+":n},
+ async readAll(){(await loadEvents()).forEach(e=>{e.read=true;DB.put("events",e)});App.badge();App.renderNotifs()},
+ async clearEvents(){await DB.clear("events");App.badge();App.renderNotifs()},
+ async renderNotifs(){const box=$("#notifList");if(!box)return;const evs=await loadEvents();
+  $("#notifBanner").innerHTML=Notification.permission==="default"?`<div class="card glass" style="margin-bottom:14px"><div class="row" style="padding:2px 0"><div class="ric">${I("bell",18)}</div><div class="rb"><b>Notifications système</b><span>Recevez les alertes même app minimisée</span></div><button class="btn btn-p sm" onclick="App.askNotif()">Activer</button></div></div>`:"";
+  box.innerHTML=evs.length?evs.map(e=>`<div class="row" style="${e.read?"":"background:var(--card2)"}"><div class="ric">${I(e.icon,18)}</div><div class="rb"><b>${esc(e.title)}</b><span>${esc(e.body||"")} • ${fmtT(e.ts)}</span></div>${e.read?"":`<button class="btn btn-g sm" onclick="App.markRead('${e.id}')">Lu</button>`}</div>`).join(""):`<div class="empty"><div class="eic">${I("bell",24)}</div>Aucune notification</div>`},
+ async markRead(id){const e=(await loadEvents()).find(x=>x.id===id);e.read=true;await DB.put("events",e);App.badge();App.renderNotifs()},
+ askNotif(){if(!("Notification" in window))return toast("alert","Non supporté");Notification.requestPermission().then(p=>{toast(p==="granted"?"bell":"x",p==="granted"?"Notifications activées":"Refusées");App.renderSettings();App.renderNotifs()})},
+ async renderHome(){if(!S.profile)return;const h=new Date().getHours();$("#homeHello").textContent=(h<6?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir")+", "+S.profile.name+" ⚡";
+  $("#homeChips").innerHTML=`<span class="chip">${I("wifi",14)} ${navigator.onLine?"En ligne":"Hors ligne"}</span><span class="chip">${I("bluetooth",14)} ${BT.support()?"BT prêt":"BT n/d"}</span><span class="chip">${I("qr",14)} ${Cam.supported()?"Scan prêt":"Scan n/d"}</span><span class="chip">${I("code",14)} Salon ${S.room||"—"}</span>`;
+  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();const p=e.quota?e.usage/e.quota:0;
+   $("#homeUsage").textContent=fmtB(e.usage);$("#homeQuota").textContent="sur "+fmtB(e.quota)+" disponibles";$("#homeRing").style.strokeDashoffset=188.5*(1-Math.min(p*40,1));
+   const sp=$("#setProg");if(sp){sp.style.width=(p*100).toFixed(2)+"%";$("#setStorage").textContent=fmtB(e.usage)+" utilisés sur "+fmtB(e.quota)}}
+  $("#homePeers").textContent=S.peers.size+(RTC.peer?1:0);$("#homeRoom").textContent=S.room?"Salon "+S.room:"Aucune session active";
+  const rec=(S.files=await DB.all("files")).sort((a,b)=>b.ts-a.ts).slice(0,4);
+  $("#homeRecent").innerHTML=rec.length?rec.map(f=>`<div class="row" onclick="Files.preview('${f.id}')" style="cursor:pointer"><div class="ric">${I(KICON[f.kind],18)}</div><div class="rb"><b>${esc(f.name)}</b><span>${fmtB(f.size)} • ${fmtT(f.ts)}</span></div></div>`).join(""):`<div class="empty"><div class="eic">${I("folder",24)}</div>Rien pour l'instant</div>`;
+  const evs=(await loadEvents()).slice(0,5);$("#homeActivity").innerHTML=evs.length?evs.map(e=>`<div class="row"><div class="ric">${I(e.icon,16)}</div><div class="rb"><b>${esc(e.title)}</b><span>${fmtT(e.ts)}</span></div></div>`).join(""):`<div class="empty">Aucune activité</div>`},
+ renderPeers(){const list=[...S.peers.values()].map(p=>Object.assign({kind:"tab"},p)).concat(RTC.peer?[RTC.peer]:[]);
+  $$("[data-peers]").forEach(box=>{box.innerHTML=list.length?list.map((p,i)=>`<div class="row"><div class="ric">${I(p.kind==="rtc"?"link":"devices",18)}</div><div class="rb"><b>${esc(p.name)}</b><span>${p.kind==="rtc"?"P2P chiffré":"Salon "+S.room}</span></div><button class="btn btn-p sm" onclick="App.sendUI('${p.id}')">${I("send",14)} Envoyer</button></div>`).join(""):`<div class="empty"><div class="eic">${I("devices",24)}</div>Aucun appareil connecté<br><span class="mut">Rejoignez un salon ou ouvrez une session directe</span></div>`});
+  const sp=$("#scanPeers");if(sp)sp.innerHTML=list.length?list.map(p=>`<div class="row"><div class="ric">${I("devices",18)}</div><div class="rb"><b>${esc(p.name)}</b><span>${p.kind}</span></div></div>`).join("")+BT.devs.map(d=>`<div class="row"><div class="ric">${I("bluetooth",18)}</div><div class="rb"><b>${esc(d.name||"BT device")}</b><span>Bluetooth</span></div></div>`).join("")||`<div class="empty"><div class="eic">${I("scan",24)}</div>Rien détecté</div>`:`<div class="empty"><div class="eic">${I("scan",24)}</div>Rien détecté</div>`;
+  if($("#page-home").classList.contains("on")){$("#homePeers").textContent=list.length;$("#homeRoom").textContent=S.room?"Salon "+S.room:"Aucune session active"}
+  Net.renderAll()},
+ sendUI(pid){const p=pid==="rtc"?RTC.peer:S.peers.get(pid);if(p)pickAndSend({id:pid,name:p.name,kind:p.kind,dc:p.dc})},
+ renderScanLog(){const b=$("#scanLog");if(b)b.innerHTML=S.scanLog.length?S.scanLog.map(s=>`<div class="row"><div class="ric">${I("qr",16)}</div><div class="rb"><b style="word-break:break-all">${esc(s.v.slice(0,60))}</b><span>${fmtT(s.ts)}</span></div></div>`).join(""):`<div class="empty"><div class="eic">${I("scan",24)}</div>Aucun scan</div>`},
+ renderSettings(){$("#setRM").checked=!!S.settings.rm;$("#setAuto").checked=!!S.settings.autoAccept;$("#setChunk").value=S.settings.chunk;
+  $("#notifState").textContent="Notification" in window?Notification.permission:"non supporté";
+  $("#setProfile").textContent=S.profile?S.profile.name:"—";$("#setSince").textContent=new Date().toLocaleString("fr-FR");App.applyTheme()},
+ renderProfile(){if(!S.profile)return;$("#pfName").value=S.profile.name;const a=$("#pfAv");
+  a.style.background=`linear-gradient(135deg,${ACCENTS[S.profile.accent||0][0]},${ACCENTS[S.profile.accent||0][1]})`;
+  a.innerHTML=S.profile.img?`<img src="${S.profile.img}">`:(S.profile.name[0]||"F").toUpperCase();
+  const d=$("#pfDevice");if(d)d.innerHTML=`
+   <div class="kv"><b>Plateforme</b><span>${navigator.userAgentData?.platform||navigator.platform||"—"}</span></div>
+   <div class="kv"><b>Langue</b><span>${navigator.language}</span></div>
+   <div class="kv"><b>Cœurs CPU</b><span>${navigator.hardwareConcurrency||"—"}</span></div>
+   <div class="kv"><b>Mémoire</b><span>${navigator.deviceMemory?navigator.deviceMemory+" Go":"—"}</span></div>
+   <div class="kv"><b>Écran</b><span>${screen.width}×${screen.height} @${devicePixelRatio}x</span></div>
+   <div class="kv"><b>Tactile</b><span>${navigator.maxTouchPoints?"Oui":"Non"}</span></div>
+   <div class="kv"><b>ID session</b><span>${me().id}</span></div>`},
+ saveProfile(){S.profile.name=$("#pfName").value.trim()||S.profile.name;localStorage.setItem("fs_profile",JSON.stringify(S.profile));App.avatar();App.renderProfile();toast("check","Profil mis à jour")},
+ exportDiag(){const o={app:"FluxShare",v:"1.0.0",ts:new Date().toISOString(),ua:navigator.userAgent,features:{bluetooth:BT.support(),barcode:Cam.supported(),broadcast:"BroadcastChannel" in window,share:!!navigator.share,notif:"Notification" in window,storage:!!navigator.storage},room:S.room,peers:S.peers.size,files:S.files.length};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}));a.download="fluxshare-diagnostic.json";a.click()},
+ wipe(){confirmM("Tout effacer","Fichiers, événements et profil seront supprimés de cet appareil.","Effacer",async()=>{await DB.clear("files");await DB.clear("events");localStorage.clear();location.reload()})},
+ install(){if(App.deferred)App.deferred.prompt();else modal(`<h2>${I("download",20)} Installer FluxShare</h2><p class="mut" style="margin:10px 0">Sur iOS : Partager → « Sur l'écran d'accueil ». Sur Android/Chrome : menu ⋮ → « Installer l'application ».</p>`),
+ modal
+};
+App.modal=modal;
+
+/* ================= PALETTE ================= */
+const Pal={render(){const q=$("#palInput").value.toLowerCase();const acts=[...Object.keys(PAGES).map(p=>({t:"page",label:PAGES[p],icon:{home:"home",upload:"upload",files:"folder",transfers:"transfer",scanner:"scan",wifi:"wifi",bluetooth:"bluetooth",qr:"qr",code:"code",settings:"settings",profile:"user",notifications:"bell",about:"info"}[p],run:()=>go(p)})),{t:"act",label:"Uploader des fichiers",icon:"upload",run:()=>App.pickFiles()},{t:"act",label:"Nouveau salon",icon:"refresh",run:()=>Net.newRoom()},{t:"act",label:"Changer de thème",icon:"moon",run:()=>App.set("theme",S.settings.theme==="dark"?"light":"dark")}];
+ const files=S.files.filter(f=>f.name.toLowerCase().includes(q)).slice(0,6).map(f=>({t:"file",label:f.label||f.name,icon:KICON[f.kind],run:()=>Files.preview(f.id)}));
+ const res=acts.concat(files).filter(x=>x.label.toLowerCase().includes(q)).slice(0,10);
+ $("#palRes").innerHTML=res.map((x,i)=>`<button class="row" onclick="Pal.run(${i})"><div class="ric">${I(x.icon,17)}</div><div class="rb"><b>${esc(x.label)}</b><span>${x.t}</span></div></button>`).join("")||`<div class="empty">Aucun résultat</div>`;Pal.list=res},
+ run(i){const x=Pal.list[i];App.palette(false);x.run()}};
+
+/* ================= MANIFEST PWA + ICÔNES ================= */
+(function(){function icon(sz){const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,sz,sz);g.addColorStop(0,"#0a1020");g.addColorStop(1,"#05070f");x.fillStyle=g;x.fillRect(0,0,sz,sz);
+ const cg=x.createLinearGradient(sz*.2,sz*.2,sz*.8,sz*.8);cg.addColorStop(0,"#4da3ff");cg.addColorStop(1,"#1f6bff");
+ x.fillStyle=cg;x.beginPath();const s=sz/64;x.arc(24*s,34*s,11*s,Math.PI*.5,Math.PI*1.5);x.arc(32*s,24*s,13*s,Math.PI,Math.PI*2);x.arc(42*s,34*s,10*s,Math.PI*1.5,Math.PI*.5);x.closePath();x.fill();
+ x.strokeStyle="#fff";x.lineWidth=4.5*s;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(32*s,36*s);x.lineTo(32*s,16*s);x.moveTo(24*s,24*s);x.lineTo(32*s,16*s);x.lineTo(40*s,24*s);x.stroke();
+ x.strokeStyle="#ff9e2c";x.lineWidth=4.5*s;x.beginPath();x.moveTo(14*s,47*s);x.quadraticCurveTo(32*s,57*s,50*s,44*s);x.stroke();return c.toDataURL("image/png")}
+ const man={name:"FluxShare — Partagez • Transférez • Connectez",short_name:"FluxShare",start_url:location.href.split("#")[0],scope:location.href.split("#")[0],display:"standalone",background_color:"#05070f",theme_color:"#05070f",icons:[{src:icon(192),sizes:"192x192",type:"image/png",purpose:"any"},{src:icon(512),sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+ $("#manifestLink").href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));
+ $("#faviconLink").href=icon(64);})();
+
+/* ================= BIND NAV & START ================= */
+$$(".nitem[data-page],.titem[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+$$("#themeSeg button").forEach(b=>b.onclick=()=>App.set("theme",b.dataset.t));
+App.boot().then(()=>{if(S.session)App.renderSettings()});
+/* Pour un offline complet en production, ajoutez sw.js :
+   self.addEventListener('install',e=>self.skipWaiting());
+   self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const c=res.clone();caches.open('fs').then(x=>x.put(e.request,c));return res}))));
+   puis : navigator.serviceWorker.register('sw.js') */
+</script>
+</body>
+</html>
